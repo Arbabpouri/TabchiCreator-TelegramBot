@@ -104,88 +104,38 @@ class GetInformations:
                             TabchiLimit.remove(check["phone_number"])
                         
                 case (Step.CHANGE_LAST_NAME):  # change last name
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        
-                        if connect == True:
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).change_last_name(str(event.message.message))
-                            if change_req == True:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                ResponsivePack["work_with_bot"].append(event.sender_id)
-                                TabchiLimit.remove(check["phone_number"])
-
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    
+                    if connect == True:
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).change_last_name(str(event.message.message))
+                        if change_req == True:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            ResponsivePack["work_with_bot"].append(event.sender_id)
+                            TabchiLimit.remove(check["phone_number"])
                             
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-
-                    except Exception as ex:
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-
                 case (Step.CHANGE_BIO):  # change bio
+
                     if len(str(event.message.message)) > 70:
                         await client.send_message(event.sender_id, f'تعداد کاراکتر ها باید نهایتا 70 تا باشه, تعداد کاراکتر های پیام شما {len(event.message.message)} عدد است', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                         return False
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    
+                    if connect == True:
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).change_biography(str(event.message.message))
                         
-                        if connect == True:
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).change_biography(str(event.message.message))
-                            
-                            if change_req == True:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                ResponsivePack["work_with_bot"].append(event.sender_id)
-                                TabchiLimit.remove(check["phone_number"])
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-
-                    except Exception as ex:
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-            
+                        if change_req == True:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            ResponsivePack["work_with_bot"].append(event.sender_id)
+                            TabchiLimit.remove(check["phone_number"])
+        
                 case (Step.CHANGE_USERNAME):  # change username
                     try:
                         del ResponsivePack["get_informations"][str(event.sender_id)]
@@ -201,24 +151,7 @@ class GetInformations:
                                 await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                                 ResponsivePack["work_with_bot"].append(event.sender_id)
                                 TabchiLimit.remove(check["phone_number"])
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
+                    
                     
                     except UsernameOccupiedError:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
@@ -231,12 +164,6 @@ class GetInformations:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
                         if str(event.sender_id) not in list(ResponsivePack["get_informations"].keys()): ResponsivePack["get_informations"][str(event.sender_id)] = check
                         await message.edit('یوزرنیم ارسالی شما اشتباه است , فقط باید شامل [a-z] و اعداد  باشد', buttons= BotTextButton.cancel_procec)
-                        TabchiLimit.remove(check["phone_number"])
-
-                    except Exception as ex:
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
                         TabchiLimit.remove(check["phone_number"])
 
                 case (Step.CHANGE_PROFILE):  # change profile
@@ -255,26 +182,6 @@ class GetInformations:
                                     remove(f'./Pictures/{check["phone_number"]}.png')
                                     ResponsivePack["work_with_bot"].append(event.sender_id)
                                     TabchiLimit.remove(check["phone_number"])
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        remove(fr'./Pictures/{check["phone_number"]}.png')
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        remove(fr'./Pictures/{check["phone_number"]}.png')
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
                     
                     except AttributeError:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
@@ -408,189 +315,83 @@ class GetInformations:
                             TabchiLimit.remove(check["phone_number"])
                         
                 case (Step.FORWARD_TO_ALL):  # forward to all
-                    try:
                         
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        if connect == True:
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    if connect == True:
+                        
+                        Pvs = await Tabchi(check["phone_number"], event.sender_id).get_pv_dialogs()
+                        Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                        All = Pvs[1] + Group[1]
+                        await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
+                            list= All,
+                            message= event.message,
+                        )
+                        if change_req["status"] == True:
                             
-                            Pvs = await Tabchi(check["phone_number"], event.sender_id).get_pv_dialogs()
-                            Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
-                            All = Pvs[1] + Group[1]
-                            await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
-                                list= All,
-                                message= event.message,
-                            )
-                            if change_req["status"] == True:
-                                
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                await client.send_message(event.sender_id, f"""
-            عملیات فوروارد به همه با موفقیت انجام شد ✅
-            📱 شماره : {check["phone_number"]}
-            👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}
-            👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}
-            """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                TabchiLimit.remove(check["phone_number"])
-                        
-                    except AuthKeyUnregisteredError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except Exception as ex:
-                        
-                        print(ex,"123")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            await client.send_message(event.sender_id, f"""
+        عملیات فوروارد به همه با موفقیت انجام شد ✅
+        📱 شماره : {check["phone_number"]}
+        👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}
+        👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}
+        """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            TabchiLimit.remove(check["phone_number"])
+                                    
                 case (Step.FORWARD_TO_PVS):  # forward to pvs
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        if connect == True:
-                            Pvs = await Tabchi(check["phone_number"], event.sender_id).get_pv_dialogs()
-                            
-                            await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
-                                list= Pvs[1],
-                                message= event.message,
-                            )
-                            if change_req["status"] == True:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                await client.send_message(event.sender_id, f"""
-            عملیات فوروارد به پیوی ها با موفقیت انجام شد ✅
-            📱 شماره : {check["phone_number"]}
-            👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}
-            👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}
-            """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                TabchiLimit.remove(check["phone_number"])
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    if connect == True:
+                        Pvs = await Tabchi(check["phone_number"], event.sender_id).get_pv_dialogs()
                         
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except Exception as ex:
-                        print(ex,"hhhh9")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
+                        await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
+                            list= Pvs[1],
+                            message= event.message,
+                        )
+                        if change_req["status"] == True:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            await client.send_message(event.sender_id, f"""
+        عملیات فوروارد به پیوی ها با موفقیت انجام شد ✅
+        📱 شماره : {check["phone_number"]}
+        👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}
+        👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}
+        """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            TabchiLimit.remove(check["phone_number"])
             
                 case (Step.FORWARD_TO_GROUPS):  # forward to groups
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        if connect == True:
-                            Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
-                            
-                            await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
-                                list= Group[1],
-                                message= event.message,
-                            )
-                            if change_req["status"] == True:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                await client.send_message(event.sender_id, f"""
-            عملیات فوروراد به گروه ها با موفقیت انجام شد ✅
-            📱 شماره : {check["phone_number"]}
-            👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}
-            👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}
-            """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                TabchiLimit.remove(check["phone_number"])
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    if connect == True:
+                        Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
                         
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except Exception as ex:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        print(ex,"hhh7")
+                        await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).forward(
+                            list= Group[1],
+                            message= event.message,
+                        )
+                        if change_req["status"] == True:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            await client.send_message(event.sender_id, f"""
+        عملیات فوروراد به گروه ها با موفقیت انجام شد ✅
+        📱 شماره : {check["phone_number"]}
+        👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}
+        👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}
+        """, buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            TabchiLimit.remove(check["phone_number"])
                 
                 case (Step.JOIN_TO_GROUP):  # join to group
                     try:
@@ -616,30 +417,6 @@ class GetInformations:
                                 ResponsivePack["work_with_bot"].append(event.sender_id)
                                 TabchiLimit.remove(check["phone_number"])
 
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                    
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                    
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await message.edit(f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
                         
                     except ChannelsTooMuchError:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
@@ -664,93 +441,49 @@ class GetInformations:
                         if str(event.sender_id) not in list(ResponsivePack["get_informations"].keys()): ResponsivePack["get_informations"][str(event.sender_id)] = check
                         await message.edit('ربات درحال حاضر در این گروه جوین است', buttons= BotTextButton.cancel_procec)
                         TabchiLimit.remove(check["phone_number"])
-                    
-                    
-                    except Exception as ex:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        print(ex,"hhh6")
             
                 case (Step.LEFT_THE_GROUP):  # left the group
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                    
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                    
+                    if connect == True:
                         
-                        if connect == True:
+                        if Group[1] == []:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            TabchiLimit.remove(check["phone_number"])
+                            await message.edit('ربات عضو هیچ گروهی نیست', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            return
+                        else:
                             
-                            if Group[1] == []:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                TabchiLimit.remove(check["phone_number"])
-                                await message.edit('ربات عضو هیچ گروهی نیست', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                return
+                            for i in Group[1]:
+                                if str(event.message.message) == str(i.name):
+                                    
+                                    change_req = await Tabchi(check["phone_number"], event.sender_id).left_the_groupe(str(i.name))
+                                    
+                                    if change_req == True:
+                                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                        await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                                        ResponsivePack["work_with_bot"].append(event.sender_id)
+                                        TabchiLimit.remove(check["phone_number"])
+                                        return True
+                                        
+                                    else:
+                                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                        await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                                        ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                        TabchiLimit.remove(check["phone_number"])
+                                        
                             else:
-                                
-                                for i in Group[1]:
-                                    if str(event.message.message) == str(i.name):
-                                        
-                                        change_req = await Tabchi(check["phone_number"], event.sender_id).left_the_groupe(str(i.name))
-                                        
-                                        if change_req == True:
-                                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                            await message.edit('عملیات با موفقیت انجام شد ', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                            ResponsivePack["work_with_bot"].append(event.sender_id)
-                                            TabchiLimit.remove(check["phone_number"])
-                                            return True
-                                            
-                                        else:
-                                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                            await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                            ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                            TabchiLimit.remove(check["phone_number"])
-                                            
-                                else:
-                                    await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                    await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                    TabchiLimit.remove(check["phone_number"])
-                                
-                            
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await message.edit(f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-
-                    except Exception as ex:
-                        print(ex,"hhh4")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
+                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                                ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                TabchiLimit.remove(check["phone_number"])
                         
                 case (Step.ADD_MEMBER_TO_GROUPE):  # add user to group 
                     try:
@@ -785,33 +518,6 @@ class GetInformations:
                                     if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                                     await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
                                     TabchiLimit.remove(check["phone_number"])
-                                
-                            
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
-                    
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
 
                     except BotsTooMuchError:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
@@ -854,104 +560,56 @@ class GetInformations:
                         if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
                         if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                         TabchiLimit.remove(check["phone_number"])
-                    
-                    except Exception as ex:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.remove(check["phone_number"])
-                        print(ex,"hhh3")
-                
+   
                 case (Step.GET_GROUP_FOR_MEMBERS_LIST): # get users in group
-                    try:
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    Group = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                    
+                    if connect == True:
                         
-                        if connect == True:
+                        if Group[1] == []:
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            TabchiLimit.remove(check["phone_number"])
+                            await message.edit('ربات عضو هیچ گروهی نیست', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            return
+                        else:
                             
-                            if Group[1] == []:
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                TabchiLimit.remove(check["phone_number"])
-                                await message.edit('ربات عضو هیچ گروهی نیست', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                return
+                            for i in Group[1]:
+                                if str(event.message.message) == str(i.name):
+                                    
+                                    req = await Tabchi(check["phone_number"], event.sender_id).get_users_in_group(i)
+                                    
+                                    if len(req) != 0:
+                                        users_first_name = ""
+                                        
+                                        for i in req: users_first_name += f"{i.first_name} , "
+                                            
+                                            
+                                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                        await message.edit(f'عملیات موفقیت امیز بود, لیست ممبرا های فعال به شرح زیر است\n\n {users_first_name}\n\nتعداد ممبر های گروه : {len(req)}', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()): del ResponsivePack["get_informations"][str(event.sender_id)]
+                                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                                        TabchiLimit.remove(check["phone_number"])
+                                        return True
+                                        
+                                    else:
+                                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                        await message.edit('گروه ممبر ندارد, یک گروه دیگر را بگید', buttons= BotTextButton.cancel_procec)
+                                        ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                        TabchiLimit.remove(check["phone_number"])
+                                        return False
+                                        
                             else:
-                                
-                                for i in Group[1]:
-                                    if str(event.message.message) == str(i.name):
-                                        
-                                        req = await Tabchi(check["phone_number"], event.sender_id).get_users_in_group(i)
-                                        
-                                        if len(req) != 0:
-                                            users_first_name = ""
-                                            
-                                            for i in req: users_first_name += f"{i.first_name} , "
-                                                
-                                                
-                                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                            await message.edit(f'عملیات موفقیت امیز بود, لیست ممبرا های فعال به شرح زیر است\n\n {users_first_name}\n\nتعداد ممبر های گروه : {len(req)}', buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()): del ResponsivePack["get_informations"][str(event.sender_id)]
-                                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                            TabchiLimit.remove(check["phone_number"])
-                                            return True
-                                            
-                                        else:
-                                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                            await message.edit('گروه ممبر ندارد, یک گروه دیگر را بگید', buttons= BotTextButton.cancel_procec)
-                                            ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                            TabchiLimit.remove(check["phone_number"])
-                                            return False
-                                            
-                                else:
-                                    await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                    await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                    TabchiLimit.remove(check["phone_number"])
-                                    return False
-                                
-                            
-                        
-                    except AuthKeyUnregisteredError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except UserDeactivatedBanError:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await message.edit('متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except FloodWaitError as e:
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await message.edit(f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-
-                    except Exception as ex:
-                        print(ex,"hhh2")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await event.edit('مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
+                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                                await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                                ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                TabchiLimit.remove(check["phone_number"])
+                                return False
                 
                 case (Step.MULTI_ACCOUNT): # send message to members in group || inja 
 
@@ -964,164 +622,79 @@ class GetInformations:
                     TabchiLimit.remove(check["phone_number"])
                     
                 case (Step.GET_GROUP_FOR_SEND_TO_MEMBERS_IN_GROUP): # send message to members in group || inja 
-                    try:
                         
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        await Tabchi(check["phone_number"], event.sender_id).connect()
-                        wait_message = await client.send_message(event.sender_id, "صبر کنید")
-                        groups = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
-                        if groups[1] != []:
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    await Tabchi(check["phone_number"], event.sender_id).connect()
+                    wait_message = await client.send_message(event.sender_id, "صبر کنید")
+                    groups = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                    if groups[1] != []:
+                        
+                        for i in groups[1]:
                             
-                            for i in groups[1]:
-                                
-                                if str(event.message.message) == str(i.name):
-                                    await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                    check["group"] = i
-                                    check["part"] = Step.MULTI_ACCOUNT
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                    await wait_message.delete()
-                                    await event.reply("آیا میخواهید به صورت مولتی اکانت ارسال شود؟",buttons=[Button.text("بله",resize=True,single_use=True),Button.text("خیر",resize=True,single_use=True)])
-                                    TabchiLimit.remove(check["phone_number"])
-                                    return True
-                                            
-                            else:
-                                
+                            if str(event.message.message) == str(i.name):
                                 await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                await wait_message.delete()
-                                await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                                check["group"] = i
+                                check["part"] = Step.MULTI_ACCOUNT
                                 ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                await wait_message.delete()
+                                await event.reply("آیا میخواهید به صورت مولتی اکانت ارسال شود؟",buttons=[Button.text("بله",resize=True,single_use=True),Button.text("خیر",resize=True,single_use=True)])
                                 TabchiLimit.remove(check["phone_number"])
-                                return False
-                            
+                                return True
+                                        
                         else:
+                            
                             await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                            await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            await wait_message.delete()
+                            await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                            ResponsivePack["get_informations"][str(event.sender_id)] = check
                             TabchiLimit.remove(check["phone_number"])
                             return False
                         
-                    except AuthKeyUnregisteredError:
-                        
+                    else:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
                         if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                         if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-
-                    except Exception as ex:
-                        
-                        print(ex,"hhh1")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                        await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                         TabchiLimit.remove(check["phone_number"])
                         return False
                 
                 case (Step.GET_GROUP_FOR_FORWARD_TO_MEMBERS_IN_GROUP): # forward message to members in group || inja
-                    
-                    try:
-                        
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        await Tabchi(check["phone_number"], event.sender_id).connect()
-                        wait_message = await client.send_message(event.sender_id, "صبر کنید")
-                        groups = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
+                                        
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    await Tabchi(check["phone_number"], event.sender_id).connect()
+                    wait_message = await client.send_message(event.sender_id, "صبر کنید")
+                    groups = await Tabchi(check["phone_number"], event.sender_id).get_groupe_dialogs()
 
-                        if groups[1] != []:
+                    if groups[1] != []:
+                        
+                        for i in groups[1]:
                             
-                            for i in groups[1]:
-                                
-                                if str(event.message.message) == str(i.name):
-                                    await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                    check["group"] = i
-                                    check["part"] = Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                    await wait_message.delete()
-                                    await client.send_message(event.sender_id, 'پیامتو بده', buttons= BotTextButton.cancel_procec)
-                                    TabchiLimit.remove(check["phone_number"])
-                                    return True
-                                            
-                            else:
-                                
+                            if str(event.message.message) == str(i.name):
                                 await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                await wait_message.delete()
-                                await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                                check["group"] = i
+                                check["part"] = Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP
                                 ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                await wait_message.delete()
+                                await client.send_message(event.sender_id, 'پیامتو بده', buttons= BotTextButton.cancel_procec)
                                 TabchiLimit.remove(check["phone_number"])
-                                return False
-                            
+                                return True
+                                        
                         else:
+                            
                             await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                            await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            await wait_message.delete()
+                            await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                            ResponsivePack["get_informations"][str(event.sender_id)] = check
                             TabchiLimit.remove(check["phone_number"])
                             return False
                         
-                    except AuthKeyUnregisteredError:
-                        
+                    else:
                         await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
                         if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                         if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-
-                    except Exception as ex:
-                        
-                        print(ex,"hhhh")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                        await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                         TabchiLimit.remove(check["phone_number"])
                         return False
                 
@@ -1193,222 +766,106 @@ class GetInformations:
                                 
                                 TabchiLimit.remove(check["phone_number"])
                         
-                    except AuthKeyUnregisteredError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
                     except Exception as ex:
                         
-                        print(ex,"ggg9")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
+                        raise ex
+                    
                     finally:
+
                         if os.path.exists(fname):
                             print("deleted")
                             os.unlink(fname)
                 
                 case (Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP): # daryaft payam baraye forward be pv member haye group
-                    try:
                         
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        connect = await Tabchi(check["phone_number"], event.sender_id).connect()
-                        if connect == True:
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    message = await client.send_message(event.sender_id, 'صبر کنید . . .')
+                    connect = await Tabchi(check["phone_number"], event.sender_id).connect()
+                    if connect == True:
+                        
+                        await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
+                        change_req = await Tabchi(check["phone_number"], event.sender_id).pro_forward(
+                            group= check["group"],
+                            message= event.message,
+                            send_to_admin= ResponsivePack["send_to_admins"][check["phone_number"]]
+                        )
+                        if change_req["status"] == True:
                             
-                            await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
-                            change_req = await Tabchi(check["phone_number"], event.sender_id).pro_forward(
-                                group= check["group"],
-                                message= event.message,
-                                send_to_admin= ResponsivePack["send_to_admins"][check["phone_number"]]
-                            )
-                            if change_req["status"] == True:
-                                
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                await client.send_message(
-                                    event.sender_id,
-                                    f"""
-            عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅
-            📱 شماره : {check["phone_number"]}
-            👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}
-            👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}
-            """, 
-                                buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                
-                                TabchiLimit.remove(check["phone_number"])
-                        
-                    except AuthKeyUnregisteredError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        
-                    except Exception as ex:
-                        
-                        print(ex,"ggg8")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                            await client.send_message(
+                                event.sender_id,
+                                f"""
+        عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅
+        📱 شماره : {check["phone_number"]}
+        👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}
+        👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}
+        """, 
+                            buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            
+                            TabchiLimit.remove(check["phone_number"])
                     
                 case (Step.GET_FIRST_GROUP): # get first group for group to group
                 
-                    try:
                         
-                        del ResponsivePack["get_informations"][str(event.sender_id)]
-                        TabchiLimit.append(check["phone_number"])
-                        
-                        wait_message = await client.send_message(event.sender_id, "صبر کنید")
-                        await Tabchi(str(check["phone_number"]), event.sender_id).connect()
-                        groups = await Tabchi(str(check["phone_number"]), event.sender_id).get_groupe_dialogs()
-                        if groups[1] != []:
-                            
-                            group_name = ""
-                            for i in groups[1]:
-                                
-                                if str(event.message.message) == str(i.name):
-                                    
-                                    for ii in groups[1]:
-                                        if str(ii.name) != str(event.message.message):group_name += (f"<code>{ii.name}</code> , ")
-                                        
-                                        
-                                    if group_name != "":
-                                        
-                                        await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
-                                        check["first_group"] = i
-                                        check["part"] = "get_second_group"
-                                        ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                        TabchiLimit.remove(check["phone_number"])
-                                        await wait_message.delete()
-                                        await client.send_message(event.sender_id, f"گروه مقصد کدام است؟\n\n\n\n{group_name}", buttons= BotTextButton.cancel_procec, parse_mode= 'html')
-                                        return True
-                                            
-                                    else:
-                                        
-                                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                                        await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
-                                        await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
-                                        TabchiLimit.remove(check["phone_number"])
-                                        return False
-                                    
-                                    
-                                
-                                
-                                            
-                            else:
-                                
-                                group_name = ""
-                                await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                                await wait_message.delete()
-                                await client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
-                                TabchiLimit.remove(check["phone_number"])
-                                return False
-                                
+                    del ResponsivePack["get_informations"][str(event.sender_id)]
+                    TabchiLimit.append(check["phone_number"])
+                    
+                    wait_message = await client.send_message(event.sender_id, "صبر کنید")
+                    await Tabchi(str(check["phone_number"]), event.sender_id).connect()
+                    groups = await Tabchi(str(check["phone_number"]), event.sender_id).get_groupe_dialogs()
 
+                    if groups[1] != []:
+                        
+                        group_name = ""
+                        for i in groups[1]:
                             
+                            if str(event.message.message) == str(i.name):
+                                
+                                for ii in groups[1]:
+                                    if str(ii.name) != str(event.message.message):group_name += (f"<code>{ii.name}</code> , ")
+                                    
+                                    
+                                if group_name != "":
+                                    
+                                    await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
+                                    check["first_group"] = i
+                                    check["part"] = "get_second_group"
+                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                    TabchiLimit.remove(check["phone_number"])
+                                    await wait_message.delete()
+                                    await client.send_message(event.sender_id, f"گروه مقصد کدام است؟\n\n\n\n{group_name}", buttons= BotTextButton.cancel_procec, parse_mode= 'html')
+                                    return True
+                                        
+                                else:
+                                    
+                                    if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
+                                    if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                                    await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
+                                    await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                                    TabchiLimit.remove(check["phone_number"])
+                                    return False
+                                        
                         else:
                             
-                            if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                            if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                            await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
-                            await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
+                            group_name = ""
+                            await Tabchi(check["phone_number"], event.sender_id).disconnect()
+                            await wait_message.delete()
+                            await client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                            ResponsivePack["get_informations"][str(event.sender_id)] = check
                             TabchiLimit.remove(check["phone_number"])
                             return False
-                        
-                        
-                        
-                    except AuthKeyUnregisteredError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
+                            
 
-                    except Exception as ex:
                         
-                        print(ex,"ggg7")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
+                    else:
+                        
                         if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                         if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
+                        await Tabchi(str(check["phone_number"]), event.sender_id).disconnect()
+                        await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                         TabchiLimit.remove(check["phone_number"])
                         return False
                 
@@ -1474,39 +931,6 @@ class GetInformations:
                             await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=[Button.inline('برگشت', f'BackToMenu-{check["phone_number"]}-{check["type"]}')])
                             TabchiLimit.remove(check["phone_number"])
                             return False
-                        
-                        
-                        
-                    except AuthKeyUnregisteredError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except UserDeactivatedBanError:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        remove(fr"./sessions/{check['phone_number']}.session")
-                        await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        await Database.delete_bot(event.sender_id, check["phone_number"])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
-                        
-                    except FloodWaitError as e:
-                        
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
 
                     except BotsTooMuchError:
                         
@@ -1555,16 +979,7 @@ class GetInformations:
                         if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
                         if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
                         TabchiLimit.remove(check["phone_number"])
-                    
-                    except Exception as ex:
-                        
-                        print(ex,"ggg6")
-                        await Tabchi(check["phone_number"], event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-                        if str(event.sender_id) in list(ResponsivePack["get_informations"].keys()) :del ResponsivePack["get_informations"][str(event.sender_id)]
-                        if event.sender_id not in ResponsivePack["work_with_bot"]: ResponsivePack["work_with_bot"].append(event.sender_id)
-                        TabchiLimit.remove(check["phone_number"])
-                        return False
+
 
         except AuthKeyUnregisteredError:
             await Tabchi(check["phone_number"], event.sender_id).disconnect()
