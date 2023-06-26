@@ -1,4 +1,4 @@
-from telethon.sync import TelegramClient
+from telethon.sync import TelegramClient,events
 from telethon.tl.functions.account import UpdateProfileRequest, UpdateUsernameRequest
 from telethon.tl.functions.messages import ImportChatInviteRequest
 from telethon.tl.functions.photos import UploadProfilePhotoRequest
@@ -10,7 +10,7 @@ from math import ceil
 from asyncio import sleep
 from random import randint
 clients =  {}
-
+import os
 
 class Tabchi:
     def __init__(self, PhoneNumber, UserID) -> None:
@@ -23,6 +23,16 @@ class Tabchi:
             if str(i) == str(self.phone_number):
                 return data[i]
     
+    @staticmethod
+    async def event_handler(e):
+        text = e.raw_text 
+        print("checking")
+        for pref in ("t.me","@"):
+            if(pref in text):
+                start = text.find(pref)
+                end = text[start:].find(" ")
+                link = text[start:start+end]
+                print(link)
     async def connect(self):
         data = await Tabchi.find_data(self)
         CL = TelegramClient(
@@ -34,15 +44,25 @@ class Tabchi:
             system_version= data['SystemVersion'],
             lang_code= data['Language']
         )
+
         clients[str(self.phone_number)] = CL
         client: TelegramClient = clients[str(self.phone_number)]
         await client.connect()
+        
+        
+        if await client.is_user_authorized():
+            print("Event handler added:")
+            client.add_event_handler(self.event_handler,events.NewMessage())
+            await client.catch_up()
+            await client.start()
         return True
         
     async def disconnect(self):
-        limit = randint(1,4)
+        limit = randint(3,6)
         await sleep(limit)
-        client: TelegramClient = clients[str(self.phone_number)]
+        pn = str(self.phone_number) if not isinstance(self.phone_number,list) else self.phone_number[0]
+        client: TelegramClient = clients[pn]
+        client.remove_event_handler(self.event_handler)
         await client.disconnect()
         del clients[str(self.phone_number)]
         return True
@@ -179,95 +199,118 @@ class Tabchi:
             "Error" : Error
         }
   
-    async def pro_send(self, group, message, send_to_admin: bool):
+    async def pro_send(self, group, message, send_to_admin: bool,already_sent=[],uuid=None,users=[],ft=True):
+        print("pro send started")
         client: TelegramClient = clients[str(self.phone_number)]
         message_for_send = await client.send_message('me', message)
         Number, Error = 0, 0
-        users = []
-        if send_to_admin == False:
-            
-            admins = []
-            
-            async for i in client.iter_participants(group, filter=ChannelParticipantsAdmins): admins.append(i)
-                
-            async for i in client.iter_participants(group): users.append(i)
-            
-            for i in admins:
-                for ii in users:
-                    if i == ii:
-                        users.remove(i)
+        admins = []
+        sent = set()
+        users = list(users)
+        print(f"{len(users)} User loaded.")
+        print(f"{len(already_sent)} already_sent loaded.")
                 
                     
-        else:
-            
-            async for i in client.iter_participants(group):
+        if ft:
+            if send_to_admin == False:
+                async for i in client.iter_participants(group, filter=ChannelParticipantsAdmins):
+                    if uuid and not os.path.exists(uuid):
+                        break
+                    admins.append(i.id)
+            print("Leaching ...")
+            print(admins)
+            async for i in client.iter_participants(group,aggressive=True):
+                if i.username in already_sent: continue
+                if i.id in admins: continue
                 users.append(i)
-                    
+            print(f"Leached {len(users)}!")
                     
         await sleep(2)
+        print("Sending ...")
         for i in users:
+            await sleep(0)
+            if not isinstance(i,str):
+                if i.username in already_sent: continue
+                if i.id in admins: 
+                    continue
+
+
+            if uuid and not os.path.exists(uuid):
+                print("cancelled")
+                break
             
+
             try:
-                if i.is_self == False and i.bot == False:
+                if (isinstance(i,str) and not i.endswith("bot")) or (i.is_self == False and i.bot == False):
                     
-                    if Number == 100:
+                    if Number == 100 or (Error>20):
+                        print("done cos 1")
                         return {
                             "status" : True,
                             "Sended" : Number,
-                            "Error" : Error
+                            "Error" : Error,
+                            "sent":sent,
+                            "users":filter(lambda x:x!=None,map(lambda x:x.username if not isinstance(x,str) else None,users))
+                            
                         }
-                    
+                    await sleep(1)
+                    print(f"Sending to {i}")
                     await client.send_message(i, message_for_send)
+                    if not isinstance(i,str):
+                        sent.add(i.username)
+                    else:
+                        sent.add(i)
+
                     Number += 1
-                    await sleep(randint(1,5))
             except Exception as ex:
-                print(ex)
                 Error += 1
+                print(ex,"when sending")
                 
         return {
             "status" : True,
             "Sended" : Number,
-            "Error" : Error
+            "Error" : Error,
+            "sent":sent,
+            "users":filter(lambda x:x!=None,map(lambda x:x.username if not isinstance(x,str) else None,users))
         }
     
-    async def pro_forward(self, group, message, send_to_admin: bool):
+    async def pro_forward(self, group, message, send_to_admin: bool,already_sent=[]):
         client: TelegramClient = clients[str(self.phone_number)]
         message_for_send = await client.send_message('me', message)
         Number, Error = 0, 0
         users = []
+        admins = []
+        sent = set()
+        
+        
         if send_to_admin == False:
-            
-            admins = []
-            
-            async for i in client.iter_participants(group, filter=ChannelParticipantsAdmins): admins.append(i)
+            async for i in client.iter_participants(group, filter=ChannelParticipantsAdmins): admins.append(i.id)
                 
-            async for i in client.iter_participants(group): users.append(i)
-            
-            for i in admins:
-                for ii in users:
-                    if i == ii:
-                        users.remove(i)
                     
-        else:
-            
-            async for i in client.iter_participants(group):
-                users.append(i)
-                    
+        async for i in client.iter_participants(group):
+            if i.id in already_sent: continue
+
+            users.append(i)
                     
         await sleep(2)
         for i in users:
+            if i.id in admins: 
+                continue
             
             try:
                 if i.is_self == False and i.bot == False:
                     
-                    if Number == 100:
+                    if Number == 100 or (abs(Number-Error)>50):
                         return {
                             "status" : True,
                             "Sended" : Number,
-                            "Error" : Error
+                            "Error" : Error,
+                            "sent":sent
                         }
                     
                     await client.forward_messages(i, message_for_send)
+                    sent.add(i.id)
+
                     Number += 1
                     await sleep(randint(1,5))
             except Exception as ex:
@@ -275,15 +318,16 @@ class Tabchi:
                 Error += 1
                 
         return {
-            "status" : True,
-            "Sended" : Number,
-            "Error" : Error
-        }
+                "status" : True,
+                "Sended" : Number,
+                "Error" : Error,
+                "sent":sent
+            }
     
     async def clear_acc(self):
         client: TelegramClient = clients[str(self.phone_number)]
         async for dialog in client.iter_dialogs():
-            await client.delete_dialog(dialog)
+            await client.delete_dialog(dialog,revoke=True)
             await sleep(randint(1,5))
         return True
   
@@ -337,13 +381,13 @@ class Tabchi:
             except UserPrivacyRestrictedError:
                 Status["Error"] += 1
     
-    async def get_users_in_group(self, group):
+    async def get_users_in_group(self, group,count=100):
         client: TelegramClient = clients[str(self.phone_number)]
         Users = []
         members = client.iter_participants(group)
         async for i in members:
             Users.append(i)
-            if len(Users) == 100:
+            if len(Users) == count:
                 break
         return Users
     

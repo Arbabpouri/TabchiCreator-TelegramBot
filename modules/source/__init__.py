@@ -1,0 +1,1 @@
+from .tabchi_pro_manual import Tabchi
