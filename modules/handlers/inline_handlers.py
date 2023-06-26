@@ -88,7 +88,7 @@ class InlineHandlers:
 
             elif (data.send_to_active_group_memebrs):
 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -121,7 +121,7 @@ class InlineHandlers:
       
             elif (data.forward_to_active_group_memebrs):
 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -161,7 +161,7 @@ class InlineHandlers:
             
             elif (data.active_group_members): 
                 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -188,7 +188,7 @@ class InlineHandlers:
 
             elif (data.group_to_group): 
 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -222,7 +222,7 @@ class InlineHandlers:
                     await event.answer('این ربات درحال انجام یک کار است لطفا بعدا تلاش کنید')
                     return
                 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit('لطفا منتظر بمانید')
                 await Tabchi(phone, event.sender_id).connect()
                 pv = await Tabchi(phone, event.sender_id).get_pv_dialogs()
@@ -238,7 +238,7 @@ class InlineHandlers:
                     
             elif (data.account_informations):
 
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit('لطفا کمی صبر کنید')
                 await Tabchi(phone, event.sender_id).connect()
                 stats = await Tabchi(phone, event.sender_id).stats()
@@ -350,7 +350,7 @@ class InlineHandlers:
                 Limit.Limit[str(event.sender_id)] = step
 
             elif (data.left_the_group):
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -379,7 +379,7 @@ class InlineHandlers:
                     Limit.tabchi_limit.remove(phone)
 
             elif (data.add_pv_members_to_group):
-                Limit.tabchi_limit.append(phone)      
+                Limit.tabchi_limit.add(phone)      
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
                 if groups[1] != []:
@@ -448,7 +448,7 @@ class InlineHandlers:
                 Limit.Limit[str(event.sender_id)] = step
 
             elif (data.clear_account):
-                Limit.tabchi_limit.append(phone)
+                Limit.tabchi_limit.add(phone)
                 await event.edit('لطفا کمی صبر کنید', buttons=BotTextButton.start_menu)
                 await Tabchi(phone, event.sender_id).connect()
                 stats = await Tabchi(phone, event.sender_id).clear_acc()

@@ -47,5 +47,5 @@ class Step(StrEnum):
 class Limit:
     
     Limit = dict()
-    tabchi_limit = []
+    tabchi_limit = set()
     send_to_admin = dict()  # Movaghat
