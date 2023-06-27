@@ -1,10 +1,10 @@
 from telethon import TelegramClient
-from config import Config
+from config import Config, BotConfig
 
 client = TelegramClient(
-    session="bot",
-    api_id=Config["ApiID"],
-    api_hash=Config["ApiHash"],
+    session=BotConfig.session_name,
+    api_id=BotConfig.api_id,
+    api_hash=BotConfig.ai_hash,
 ).start(
-    bot_token=Config["Token"]
+    bot_token=BotConfig.bot_token
 )
