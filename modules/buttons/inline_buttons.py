@@ -151,6 +151,11 @@ class TabchiInlineButtonData:
         self.group_to_group = f"GROUP_TO_GROUP-{self.phone_number}-{self.tabchi_type}"
         self.send_to_groups = f"SEND_TO_GROUPS-{self.phone_number}-{self.tabchi_type}"
         self.forward_to_groups = f"FORWARD-TO-GROUPS-{self.phone_number}-{self.tabchi_type}"
+    
+    @staticmethod
+    def cancel_order(file_name: str | None = None) -> str:
+
+        return f"CANCEL-ORDER-{file_name}"
 
 
 class BotInlineButton:
@@ -390,6 +395,15 @@ class InlineTabchiButton:
     
     @property
     def back_to_bot_list(self):
+
+        button = [
+            Button.inline(self.strings.back_to_bot_list, self.data.back_to_bot_list)
+        ]
+
+        return button
+
+    @staticmethod
+    def cancel_order(file_name: str) -> List[Button]:
 
         button = [
 

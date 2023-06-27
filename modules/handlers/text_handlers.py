@@ -385,4 +385,3 @@ class TextHandlers:
             case (BotTextButtonStrings.close_creator_panel):
 
                 await client.send_message(event.chat_id, "به ربات خوش آمدید", buttons=BotTextButton.start_menu)
-           

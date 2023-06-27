@@ -9,7 +9,7 @@ def is_phone(phone: str):
     elif match(r"^09[0-9]{9}$", phone):
         return [True, f"+98{phone[1::]}"]
     elif match(r"^9[0-9]{9}$", phone):
-        return [True, f"+98{phone}"]
+        return f"+98{phone}"
     
     else:
-        return [False]
+        return False

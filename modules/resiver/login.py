@@ -83,7 +83,6 @@ class Generator:
             request = await client.send_code_request(phone=str(self.phone_number))
             clients[str(self.phone_number)]["phone_code_hash"] = request.phone_code_hash
             await client.disconnect()
-
             return True
         
         except Exception as ex:
