@@ -5,16 +5,26 @@ from telethon.types import PeerUser, PeerChannel
 from os import remove, path, unlink
 from time import time
 from uuid import uuid4
+import jdatetime
 
 from config import BotConfig
 from modules.tools.sender import send_to_all
-
-import jdatetime
 from modules.enums.enums import SendOrForward
-from modules.buttons import BotTextButton, InlineTabchiButton, BotInlineButton
 from modules.database import Database
 from modules.app import client
 from modules.source.tabchi_pro_manual import Tabchi
+from modules.resiver.login import Generator
+from modules.buttons import (
+    BotTextButton,
+    InlineTabchiButton, 
+    BotInlineButton
+)
+from modules.errors.resiver import (
+    ClientAlreadyExists,
+    ClientNotFound,
+    BadCode,
+    ShortCode
+)
 
 
 def delete_step(user_id, phone):
@@ -50,52 +60,269 @@ class GetInformations:
 
             match (part):
             
-                case "get_num_bot": # get number for buy bot
+                # case "get_num_bot": # get number for buy bot
 
                     
-                    if str(event.message.message).isnumeric():
-                        if int(event.message.message) <= 0:
-                            Limit.Limit[str(event.sender_id)] = check
-                            await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
-                        else:
-                            getPricec = await Database.bot_price(type)
-                            Price = int(getPricec["Bot"]) * int(event.message.message)
-                            send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
-                            await sleep(0.5)
-                            creat_hash = await Hashing.encoder(event.sender_id, Price)
-                            pay_button = [
-                                [Button.url(f'🏧 پرداخت {Price} هزار تومان', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
-                                [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
-                            ]
-                            await send.delete()
-                            await client.send_message(event.sender_id, f'فاکتور شما مبلغ : {Price} تومان است', buttons= pay_button)
-                            await client.send_message(event.sender_id, '☝️ فاکتور شما اماده شد از دکمه پرداخت اقدام به پرداخت هزینه کنید', buttons= BotTextButton.start_menu)
+                #     if str(event.message.message).isnumeric():
+                #         if int(event.message.message) <= 0:
+                #             Limit.Limit[str(event.sender_id)] = check
+                #             await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
+                #         else:
+                #             getPricec = await Database.bot_price(type)
+                #             Price = int(getPricec["Bot"]) * int(event.message.message)
+                #             send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
+                #             await sleep(0.5)
+                #             creat_hash = await Hashing.encoder(event.sender_id, Price)
+                #             pay_button = [
+                #                 [Button.url(f'🏧 پرداخت {Price} هزار تومان', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
+                #                 [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
+                #             ]
+                #             await send.delete()
+                #             await client.send_message(event.sender_id, f'فاکتور شما مبلغ : {Price} تومان است', buttons= pay_button)
+                #             await client.send_message(event.sender_id, '☝️ فاکتور شما اماده شد از دکمه پرداخت اقدام به پرداخت هزینه کنید', buttons= BotTextButton.start_menu)
                             
-                    else:
-                        await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
-                        Limit.Limit[str(event.sender_id)] = check
+                #     else:
+                #         await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
+                #         Limit.Limit[str(event.sender_id)] = check
                 
-                case "get_custom_cash": # get number for add balance
+                # case "get_custom_cash": # get number for add balance
                     
-                    if str(event.message.message).isnumeric():
-                        if int(event.message.message) <= 0:
-                            Limit.Limit[str(event.sender_id)] = check
-                            await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
-                        else:
-                            send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
-                            creat_hash = await Hashing.encoder(event.sender_id, str(event.message.message))
-                            pay_button = [
-                                [Button.url(f'لینک پرداخت', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
-                                [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
-                            ]
-                            await send.delete()
-                            await client.send_message(event.sender_id, f'لینک پرداخت شما اماده است, کلیک کنید\n\nمبلغ : {event.message.message} تومان', buttons= pay_button)
-                            await client.send_message(event.sender_id, '☝️ فاکتور شما اماده شد از دکمه پرداخت اقدام به پرداخت هزینه کنید', buttons= BotTextButton.start_menu)
+                #     if str(event.message.message).isnumeric():
+                #         if int(event.message.message) <= 0:
+                #             Limit.Limit[str(event.sender_id)] = check
+                #             await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
+                #         else:
+                #             send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
+                #             creat_hash = await Hashing.encoder(event.sender_id, str(event.message.message))
+                #             pay_button = [
+                #                 [Button.url(f'لینک پرداخت', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
+                #                 [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
+                #             ]
+                #             await send.delete()
+                #             await client.send_message(event.sender_id, f'لینک پرداخت شما اماده است, کلیک کنید\n\nمبلغ : {event.message.message} تومان', buttons= pay_button)
+                #             await client.send_message(event.sender_id, '☝️ فاکتور شما اماده شد از دکمه پرداخت اقدام به پرداخت هزینه کنید', buttons= BotTextButton.start_menu)
                             
-                    else:
-                        await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
-                        Limit.Limit[str(event.sender_id)] = check
+                #     else:
+                #         await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
+                #         Limit.Limit[str(event.sender_id)] = check
                 
+
+
+                case ("GET-PHONE"):
+
+                    phone = await is_phone(str(event.message.message))
+                    if event.message.message == ResponsivePack["get_phone_number"][str(event.sender_id)][1] or event.message.message == '/start':
+                        return False
+                    elif event.message.message == "❌ کنسل کردن ❌" and event.sender_id not in GetPhoneLimit:
+                        try:
+                            remove(fr"./sessions/{phone[1]}.session")
+                            if phone[1] in list(clients.keys()): del clients[phone[1]]
+                            
+                        except :
+                            pass
+                        UserResponsive.remove(event.sender_id)
+                        del ResponsivePack["get_phone_number"][str(event.sender_id)]
+                        await client.send_message(event.sender_id, "ok", buttons=Buttons.StartMenu)
+                    elif len(phone) == 2 and phone[0] == True:
+                        GetPhoneLimit.append(event.sender_id)
+                        get_numbers = await Database.get_numbers_for_check()
+                        if str(event.message.message) in get_numbers:
+                            GetPhoneLimit.remove(event.sender_id)
+                            await client.send_message(event.sender_id, "این شماره در دیتابیس ما وجود دارد لطفا یک شماره دیگر ارسال کنید", buttons= BotTextButton.cancel_procec)
+                        else:
+                            await client.send_message(event.sender_id, 'لطفا مدتی منتظر بمانید', buttons=BotTextButton.cancel_procec)
+                            Request = await Generator(str(phone[1])).send_code_request(ResponsivePack["get_phone_number"][str(event.sender_id)][0], event.sender_id)
+                            if Request == True:
+                                
+                                ResponsivePack["get_code"][str(event.sender_id)] = [
+                                    ResponsivePack["get_phone_number"][str(event.sender_id)][0],
+                                    str(event.message.message),
+                                    ResponsivePack["get_phone_number"][str(event.sender_id)][2],
+                                    str(phone[1])
+                                ]
+                                
+                                del ResponsivePack["get_phone_number"][str(event.sender_id)]
+                                await client.send_message(event.sender_id, "کد ارسال شد, کد رو بده بیاد", buttons=BotTextButton.cancel_procec)
+                                GetPhoneLimit.remove(event.sender_id)
+
+                            elif len(Request) == 2 and Request[0] == "error":
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(fr"./sessions/{phone[1]}.session")
+                                except :
+                                    pass
+
+                                await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=Buttons.StartMenu)
+                                del ResponsivePack["get_phone_number"][str(event.sender_id)]
+                                GetPhoneLimit.remove(event.sender_id)
+                                Admins = await Database.admin_list()
+                                for i in Admins:
+                                    try:
+                                        await client.send_message(PeerUser(int(i)), f"""
+                        ربات به مشکل خورده در بخش ارسال کد و ارور ناشناخته ای داده است
+
+                        متن ارور به شرح زیر است:
+
+                        {str(Request[1])}
+                        """)
+                                    except:
+                                        pass
+
+                                Admins = 0
+                            elif Request == "PhoneNumberInvalidError":
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, "شماره ارسالی شما اشتباه است ", buttons=BotTextButton.cancel_procec)
+                            
+                            elif Request == "agien" :
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, "مجدد تلاش کنید", buttons=Buttons.StartMenu)
+                                del ResponsivePack["get_phone_number"][str(event.sender_id)]
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(fr"./sessions/{phone[1]}.session")
+                                except :
+                                    pass
+
+                            elif Request == "PhoneNumberBannedError": 
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, "شماره ارسالی از تلگرام بن شده است", buttons=BotTextButton.cancel_procec)
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(fr"./sessions/{phone[1]}.session")
+                                except :
+                                    pass
+                                
+
+                            elif Request == "PhoneNumberFloodError": 
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, "شماره ارسالی شما توسط تلگرام محدود شده است", buttons=BotTextButton.cancel_procec)
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(fr"./sessions/{phone[1]}.session")
+                                except :
+                                    pass
+                                
+
+                            elif Request == "FloodWaitError": 
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, "شماره ارسالی شما توسط تلگرام محدود شده است", buttons=BotTextButton.cancel_procec)
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(f"{phone[1]}.session")
+                                except :
+                                    pass
+                                
+
+                            else: 
+                                GetPhoneLimit.remove(event.sender_id)
+                                await client.send_message(event.sender_id, 'شماره اشتباه است', buttons=BotTextButton.cancel_procec)
+                                try:
+                                    if str(phone[1]) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                                    remove(fr"./sessions/{phone[1]}.session")
+                                except :
+                                    pass
+                    else:
+                        await client.send_message(event.sender_id, 'شماره اشتباه است', buttons=BotTextButton.cancel_procec)     
+
+
+
+
+                # case ("GET-CODE"):
+
+                #     if str(event.message.message).isnumeric() and len(str(event.message.message)) == 5:
+
+                #         GetCodeLimit.append(event.sender_id)
+                #         await client.send_message(event.sender_id, "مدتی صبر کنید")
+                #         Request = await Generator(ResponsivePack["get_code"][str(event.sender_id)][3]).create_tabchi(event.message.message)
+                #         PriceBot = ResponsivePack["get_code"][str(event.sender_id)][2]
+
+                #         if Request == True:
+                #             del ResponsivePack["get_code"][str(event.sender_id)]
+                #             UserResponsive.remove(event.sender_id)
+                #             await Database.del_point(event.sender_id, PriceBot)
+                #             await client.send_message(event.sender_id, "تبریک ربات شما ساخته شد", buttons=Buttons.StartMenu)
+                #             GetCodeLimit.remove(event.sender_id)
+
+                #         elif Request == "BadCode":
+                #             await client.send_message(event.sender_id, "کد اشتباهه دوباره بده , اگر بازم اشتباه بود ازاول تلاش کن", buttons=BotTextButton.cancel_procec)
+                #             GetCodeLimit.remove(event.sender_id)
+                    
+                            
+                #         elif Request == "NeedPassword":
+                #             del ResponsivePack["get_code"][str(event.sender_id)]
+                #             UserResponsive.remove(event.sender_id)
+                #             try:
+                #                 if str(str(ResponsivePack['get_code'][str(event.sender_id)][3])) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                #                 remove(fr"./sessions/{ResponsivePack['get_code'][str(event.sender_id)][3]}.session")
+                #             except :
+                #                 pass
+                #             await client.send_message(event.sender_id, "پسورد دو مرحله ای را پاک کنید سپس مجدد تلاش کنید", buttons=Buttons.StartMenu)
+                #             GetCodeLimit.remove(event.sender_id)
+
+                #         elif Request == "FloodWait":
+                #             try:
+                #                 if str(str(ResponsivePack['get_code'][str(event.sender_id)][3])) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                #                 remove(fr"./sessions/{ResponsivePack['get_code'][str(event.sender_id)][3]}.session")
+                #             except :
+                #                 pass
+                #             remove(fr"./sessions/{ResponsivePack['get_code'][str(event.sender_id)][3]}.session")
+                #             UserResponsive.remove(event.sender_id)
+                #             del ResponsivePack["get_code"][str(event.sender_id)]
+                            
+                #             await client.send_message(event.sender_id, "اکانت شما توسط تلگرام محدود است بعدا تلاش کنید", buttons=Buttons.StartMenu)
+                #             GetCodeLimit.remove(event.sender_id)
+
+                #         elif Request == "ClientNotFound":
+                #             del ResponsivePack["get_code"][str(event.sender_id)]
+                #             UserResponsive.remove(event.sender_id)
+                #             await client.send_message(event.sender_id, "برای اکانت شما مشکلی پیش امد مجدد تلاش کنید", buttons=Buttons.StartMenu)
+                #             GetCodeLimit.remove(event.sender_id)
+
+                #         elif len(Request) == 2 and Request[0] == "error":
+                #             try:
+                #                 if str(str(ResponsivePack['get_code'][str(event.sender_id)][3])) in list(clients.keys()): del clients[str(ResponsivePack['get_code'][str(event.sender_id)])]
+                #                 remove(fr"./sessions/{ResponsivePack['get_code'][str(event.sender_id)][3]}.session")
+                #             except :
+                #                 pass
+                #             GetCodeLimit.remove(event.sender_id)
+                #             del ResponsivePack["get_code"][str(event.sender_id)]
+                #             UserResponsive.remove(event.sender_id)
+                #             await client.send_message(event.sender_id, "مشکلی پیش امد مجدد تلاش کنید", buttons=Buttons.StartMenu)
+                #             Admins = await Database.admin_list()
+                #             for i in Admins:
+                #                 try:
+                #                     await client.send_message(PeerUser(int(i)), f"""
+                #     ربات به مشکل خورده در بخش ارسال کد و ارور ناشناخته ای داده است
+
+                #     متن ارور به شرح زیر است:
+
+                #     {str(Request[1])}
+                #     """)
+
+                #                 except:
+                #                     pass
+
+                #     else:
+                #         await client.send_message(event.sender_id, "کد ارسالی اشتباه است", buttons=BotTextButton.cancel_procec)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 case (Step.CHANGE_FIRST_NAME):  # change first name
 
                     Limit.tabchi_limit.add(phone_number)
@@ -255,10 +482,10 @@ class GetInformations:
                             
                             
                             await client.send_message(event.sender_id, (
-                                f"عملیات ارسال به همه با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}"
+                                f"عملیات ارسال به همه با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -284,10 +511,10 @@ class GetInformations:
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, ( 
-                                f"عملیات ارسال به پیوی ها ها با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}"
+                                f"عملیات ارسال به پیوی ها ها با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -314,10 +541,10 @@ class GetInformations:
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
-                                f"عملیات ارسال به گروه ها با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}"
+                                f"عملیات ارسال به گروه ها با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -346,10 +573,10 @@ class GetInformations:
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
-                                f"عملیات فوروارد به همه با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}"
+                                f"عملیات فوروارد به همه با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -375,10 +602,10 @@ class GetInformations:
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
-                                f"عملیات فوروارد به پیوی ها با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}"
+                                f"عملیات فوروارد به پیوی ها با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -405,10 +632,10 @@ class GetInformations:
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
-                                f"عملیات فوروراد به گروه ها با موفقیت انجام شد ✅"
-                                f"📱 شماره : {phone_number}"
-                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}"
-                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}"
+                                f"عملیات فوروراد به گروه ها با موفقیت انجام شد ✅\n"
+                                f"📱 شماره : {phone_number}\n"
+                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}\n"
+                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -420,7 +647,6 @@ class GetInformations:
                     try:
 
                         message = await client.send_message(event.sender_id, 'صبر کنید . . .')
-                        
                         Limit.tabchi_limit.add(phone_number)
                         link = str(event.message.message)
                         if link.startswith('https://t.me/+'): link = link.replace('https://t.me/+', '')
@@ -769,10 +995,10 @@ class GetInformations:
                                 await client.send_message(
                                     event.sender_id,
                                     (
-                                        f"عملیات ارسال به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅"
-                                        f"📱 شماره : {phone_number}"
-                                        f"👍 تعداد پیام های ارسال شده : {sended}"
-                                        f"👎 تعداد پیام های ارسال نشده : {errors}"
+                                        f"عملیات ارسال به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅\n"
+                                        f"📱 شماره : {phone_number}\n"
+                                        f"👍 تعداد پیام های ارسال شده : {sended}\n"
+                                        f"👎 تعداد پیام های ارسال نشده : {errors}\n"
                                     ), 
                                     buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                                 
@@ -809,10 +1035,10 @@ class GetInformations:
                             await client.send_message(
                                 event.sender_id,
                                 (
-                                    f"عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅"
-                                    f"📱 شماره : {phone_number}"
-                                    f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}"
-                                    f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}"
+                                    f"عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅\n"
+                                    f"📱 شماره : {phone_number}\n"
+                                    f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}\n"
+                                    f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                             
@@ -896,8 +1122,8 @@ class GetInformations:
                                     await client.send_message(
                                         event.sender_id,
                                         (
-                                            f"ادد شده : {req["Add"]}"
-                                            f"ادد نشده که نشد ادد شن : {req["Error"]}"
+                                            f"ادد شده : {req["Add"]}\n"
+                                            f"ادد نشده که نشد ادد شن : {req["Error"]}\n"
                                         ),
                                         buttons= InlineTabchiButton(phone_number, type).back_to_menu
                                     )
@@ -952,36 +1178,31 @@ class GetInformations:
                         await Tabchi(phone_number, event.sender_id).disconnect()
 
         except AuthKeyUnregisteredError:
+
             await Tabchi(phone_number, event.sender_id).disconnect()
-            remove(fr"./sessions/{check['phone_number']}.session")
-            await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-            
-            
+            remove(fr"./sessions/{phone_number}.session")
+            await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=InlineTabchiButton(phone_number, event.sender_id).back_to_bot_list)
             await Database.delete_bot(event.sender_id, phone_number)
             Limit.tabchi_limit.remove(phone_number)
             
         except UserDeactivatedBanError:
+
             await Tabchi(phone_number, event.sender_id).disconnect()
-            remove(fr"./sessions/{check['phone_number']}.session")
-            await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=[Button.inline('برگشت', f'BackToBotList')])
+            remove(fr"./sessions/{phone_number}.session")
+            await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=InlineTabchiButton(phone_number, event.sender_id).back_to_bot_list)
             await Database.delete_bot(event.sender_id, phone_number)
-            
-            
             Limit.tabchi_limit.remove(phone_number)
             
         except FloodWaitError as e:
+
             await Tabchi(phone_number, event.sender_id).disconnect()
-            await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=[Button.inline('برگشت', f'BackToBotList')])
-            
-            
+            await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=InlineTabchiButton(phone_number, event.sender_id).back_to_bot_list)
             Limit.tabchi_limit.remove(phone_number)
             
         except Exception as ex:
-            print(ex,"123")
+
             await Tabchi(phone_number, event.sender_id).disconnect()
-            await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=[Button.inline('برگشت', f'BackToBotList')])
-            
-            
+            await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=InlineTabchiButton(phone_number, event.sender_id).back_to_bot_list)
             Limit.tabchi_limit.remove(phone_number)
 
     @staticmethod
