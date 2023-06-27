@@ -2,7 +2,9 @@ from modules.handlers.step import Step, Limit
 from telethon.errors import *
 from telethon.tl.functions.channels import GetFullChannelRequest
 from telethon.types import PeerUser, PeerChannel
-from os import remove
+from os import remove, path, unlink
+from time import time
+from uuid import uuid4
 
 from config import BotConfig
 from modules.tools.sender import send_to_all
@@ -53,7 +55,7 @@ class GetInformations:
                     
                     if str(event.message.message).isnumeric():
                         if int(event.message.message) <= 0:
-                            ResponsivePack["get_informations"][str(event.sender_id)] = check
+                            Limit.Limit[str(event.sender_id)] = check
                             await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
                         else:
                             getPricec = await Database.bot_price(type)
@@ -71,13 +73,13 @@ class GetInformations:
                             
                     else:
                         await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
-                        ResponsivePack["get_informations"][str(event.sender_id)] = check
+                        Limit.Limit[str(event.sender_id)] = check
                 
                 case "get_custom_cash": # get number for add balance
                     
                     if str(event.message.message).isnumeric():
                         if int(event.message.message) <= 0:
-                            ResponsivePack["get_informations"][str(event.sender_id)] = check
+                            Limit.Limit[str(event.sender_id)] = check
                             await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
                         else:
                             send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
@@ -92,7 +94,7 @@ class GetInformations:
                             
                     else:
                         await client.send_message(event.sender_id, 'فقط عدد ارسال کنید نه چیز دیگری', buttons= BotTextButton.cancel_procec)
-                        ResponsivePack["get_informations"][str(event.sender_id)] = check
+                        Limit.Limit[str(event.sender_id)] = check
                 
                 case (Step.CHANGE_FIRST_NAME):  # change first name
 
@@ -416,6 +418,7 @@ class GetInformations:
                 case (Step.JOIN_TO_GROUP):  # join to group
 
                     try:
+
                         message = await client.send_message(event.sender_id, 'صبر کنید . . .')
                         
                         Limit.tabchi_limit.add(phone_number)
@@ -434,31 +437,33 @@ class GetInformations:
                             join_req = await Tabchi(phone_number, event.sender_id).join_to_groupe(link)
                             
                             if (join_req):
-                                await Tabchi(phone_number, event.sender_id).disconnect()
-                                await message.edit(f'عملیات با موفقیت انجام شد ', buttons=InlineTabchiButton(phone_number, type).back_to_menu, parse_mode= 'html')
                                 
-                                Limit.tabchi_limit.remove(phone_number)
-
+                                await message.edit(f'عملیات با موفقیت انجام شد ', buttons=InlineTabchiButton(phone_number, type).back_to_menu, parse_mode= 'html')
+                                delete_step(event.sender_id, phone_number)
                         
                     except ChannelsTooMuchError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await message.edit('ربات توی گروه های زیادی عضو است دیگر نمیتواند عضو شود', buttons= BotTextButton.cancel_procec)
-                        Limit.tabchi_limit.remove(phone_number)
+
+                        await message.edit('ربات توی گروه های زیادی عضو است دیگر نمیتواند عضو شود', buttons= BotTextButton.start_menu)
+                        delete_step(event.sender_id, phone_number)
                     
                     except InviteHashExpiredError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
+
                         await message.edit('لینک ارسالی اشتباه است لطفا دقت کنید دوست عزیز', buttons= BotTextButton.cancel_procec)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except UsersTooMuchError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
+
                         await message.edit('تعداد ممبر های این گروه به حداکثر رسیده, نمیتوان جوین شد', buttons= BotTextButton.cancel_procec)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except UserAlreadyParticipantError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
+
                         await message.edit('ربات درحال حاضر در این گروه جوین است', buttons= BotTextButton.cancel_procec)
                         Limit.tabchi_limit.remove(phone_number)
+                    
+                    finally:
+
+                        await Tabchi(phone_number, event.sender_id).disconnect()
             
                 case (Step.LEFT_THE_GROUP):  # left the group
                     
@@ -468,42 +473,43 @@ class GetInformations:
                     connect = await Tabchi(phone_number, event.sender_id).connect()
                     Group = await Tabchi(phone_number, event.sender_id).get_groupe_dialogs()
                     
-                    if connect == True:
+                    if (connect):
                         
                         if Group[1] == []:
+
                             await Tabchi(phone_number, event.sender_id).disconnect()
-                            
-                            
                             Limit.tabchi_limit.remove(phone_number)
                             await message.edit('ربات عضو هیچ گروهی نیست', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                             return
+                        
                         else:
                             
                             for i in Group[1]:
+
                                 if str(event.message.message) == str(i.name):
                                     
                                     change_req = await Tabchi(phone_number, event.sender_id).left_the_groupe(str(i.name))
                                     
-                                    if change_req == True:
+                                    if (change_req):
+                                        
                                         await Tabchi(phone_number, event.sender_id).disconnect()
                                         await message.edit('عملیات با موفقیت انجام شد ', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                                        
-                                        Limit.tabchi_limit.remove(phone_number)
-                                        return True
+                                        delete_step(event.sender_id, phone_number)
                                         
                                     else:
+
                                         await Tabchi(phone_number, event.sender_id).disconnect()
                                         await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                        ResponsivePack["get_informations"][str(event.sender_id)] = check
                                         Limit.tabchi_limit.remove(phone_number)
                                         
                             else:
+
                                 await Tabchi(phone_number, event.sender_id).disconnect()
                                 await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
                                 Limit.tabchi_limit.remove(phone_number)
                         
-                case (Step.ADD_MEMBER_TO_GROUPE):  # add user to group 
+                case (Step.ADD_MEMBER_TO_GROUPE):  # add user to group
+
                     try:
                         
                         Limit.tabchi_limit.add(phone_number)
@@ -511,73 +517,64 @@ class GetInformations:
                         connect = await Tabchi(phone_number, event.sender_id).connect()
                         Group = await Tabchi(phone_number, event.sender_id).get_groupe_dialogs()
                         
-                        if connect == True:
+                        if (connect):
                             
                             if Group[1] == []:
-                                await Tabchi(phone_number, event.sender_id).disconnect()
-                                
+
                                 await message.edit('ربات عضو هیچ گروهی نیست, پس نمیتواند کسی را به گروهی اضافه کند', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                                 Limit.tabchi_limit.remove(phone_number)
-                                return
                             
                             else:
+
                                 for i in Group[1]:
+
                                     if str(event.message.message) == str(i.name):
+
                                         change_req = await Tabchi(phone_number, event.sender_id).add_user_to_group(i)
-                                        if change_req == True:
-                                            await Tabchi(phone_number, event.sender_id).disconnect()
-                                            
+
+                                        if (change_req):
+
                                             await message.edit('عملیات با موفقیت انجام شد ', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                                            Limit.tabchi_limit.remove(phone_number)
-                                            return True
+                                            delete_step(event.sender_id, phone_number)
 
                                 else:
-                                    await Tabchi(phone_number, event.sender_id).disconnect()
-                                    
+
                                     await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
                                     Limit.tabchi_limit.remove(phone_number)
 
                     except BotsTooMuchError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "خطای ربات ها خیلی زیاد است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChannelInvalidError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "گروه اشتباه است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChannelPrivateError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "من در گروه نیستم یا نمیشود در گروه ممبر اضافه کرد", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChatAdminRequiredError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "در این گروه جز ادمین ها نمیتوان ممبر اد کرد", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChatInvalidError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "گروه اشتباه است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except UsersTooMuchError:
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "تعداد ممبر های گروه زیاد است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
+                    
+                    finally:
+
+                        await Tabchi(phone_number, event.sender_id).disconnect()
    
                 case (Step.GET_GROUP_FOR_MEMBERS_LIST): # get users in group
                     
@@ -586,101 +583,91 @@ class GetInformations:
                     connect = await Tabchi(phone_number, event.sender_id).connect()
                     Group = await Tabchi(phone_number, event.sender_id).get_groupe_dialogs()
                     
-                    if connect == True:
+                    if (connect):
                         
                         if Group[1] == []:
-                            await Tabchi(phone_number, event.sender_id).disconnect()
-                            
-                            
+
+                            await Tabchi(phone_number, event.sender_id).disconnect()    
                             Limit.tabchi_limit.remove(phone_number)
                             await message.edit('ربات عضو هیچ گروهی نیست', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                            return
+                        
                         else:
                             
                             for i in Group[1]:
+
                                 if str(event.message.message) == str(i.name):
                                     
                                     req = await Tabchi(phone_number, event.sender_id).get_users_in_group(i)
                                     
-                                    if len(req) != 0:
+                                    if (len(req)):
+
                                         users_first_name = ""
-                                        
+
                                         for i in req: users_first_name += f"{i.first_name} , "
-                                            
-                                            
+
                                         await Tabchi(phone_number, event.sender_id).disconnect()
                                         await message.edit(f'عملیات موفقیت امیز بود, لیست ممبرا های فعال به شرح زیر است\n\n {users_first_name}\n\nتعداد ممبر های گروه : {len(req)}', buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                                       
-                                        
-                                        Limit.tabchi_limit.remove(phone_number)
-                                        return True
+                                        delete_step(event.sender_id, phone_number)
                                         
                                     else:
+
                                         await Tabchi(phone_number, event.sender_id).disconnect()
                                         await message.edit('گروه ممبر ندارد, یک گروه دیگر را بگید', buttons= BotTextButton.cancel_procec)
-                                        ResponsivePack["get_informations"][str(event.sender_id)] = check
                                         Limit.tabchi_limit.remove(phone_number)
-                                        return False
                                         
                             else:
+
                                 await Tabchi(phone_number, event.sender_id).disconnect()
                                 await message.edit('ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
                                 Limit.tabchi_limit.remove(phone_number)
-                                return False
                 
                 case (Step.MULTI_ACCOUNT): # send message to members in group || inja 
 
-                    
                     Limit.tabchi_limit.add(phone_number)
                     check["multi"] = True if event.raw_text.strip() == "بله" else False
                     check["part"] = Step.GET_MESSAGE_FOR_SEND_TO_MEMBER_GROUP
-                    ResponsivePack["get_informations"][str(event.sender_id)] = check
+                    Limit.Limit[str(event.sender_id)] = check
                     await event.reply('پیامتو بده',buttons= BotTextButton.cancel_procec)
                     Limit.tabchi_limit.remove(phone_number)
                     
                 case (Step.GET_GROUP_FOR_SEND_TO_MEMBERS_IN_GROUP): # send message to members in group || inja 
                         
-                    
                     Limit.tabchi_limit.add(phone_number)
                     Limit.tabchi_limit.remove(phone_number)
                     await Tabchi(phone_number, event.sender_id).connect()
-                    wait_message = await client.send_message(event.sender_id, "صبر کنید")
+                    wait_message = await client.send_message(event.chat_id, "صبر کنید")
                     groups = await Tabchi(phone_number, event.sender_id).get_groupe_dialogs()
+
                     if groups[1] != []:
                         
                         for i in groups[1]:
                             
                             if str(event.message.message) == str(i.name):
+
                                 await Tabchi(phone_number, event.sender_id).disconnect()
                                 check["group"] = i
                                 check["part"] = Step.MULTI_ACCOUNT
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                Limit.Limit[str(event.sender_id)] = check
                                 await wait_message.delete()
                                 await event.reply("آیا میخواهید به صورت مولتی اکانت ارسال شود؟",buttons=[Button.text("بله",resize=True,single_use=True),Button.text("خیر",resize=True,single_use=True)])
                                 Limit.tabchi_limit.remove(phone_number)
-                                return True
                                         
                         else:
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await wait_message.delete()
-                            await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                            ResponsivePack["get_informations"][str(event.sender_id)] = check
+                            await client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
+                            Limit.Limit[str(event.sender_id)] = check
                             Limit.tabchi_limit.remove(phone_number)
-                            return False
                         
                     else:
+
                         await Tabchi(phone_number, event.sender_id).disconnect()
-                        
-                        
                         await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
-                        return False
                 
                 case (Step.GET_GROUP_FOR_FORWARD_TO_MEMBERS_IN_GROUP): # forward message to members in group || inja
-                                        
-                    
+                                         
                     Limit.tabchi_limit.add(phone_number)
                     await Tabchi(phone_number, event.sender_id).connect()
                     wait_message = await client.send_message(event.sender_id, "صبر کنید")
@@ -691,99 +678,105 @@ class GetInformations:
                         for i in groups[1]:
                             
                             if str(event.message.message) == str(i.name):
+
                                 await Tabchi(phone_number, event.sender_id).disconnect()
                                 check["group"] = i
                                 check["part"] = Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                Limit.Limit[str(event.sender_id)] = check
                                 await wait_message.delete()
                                 await client.send_message(event.sender_id, 'پیامتو بده', buttons= BotTextButton.cancel_procec)
                                 Limit.tabchi_limit.remove(phone_number)
-                                return True
                                         
                         else:
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await wait_message.delete()
                             await  client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                            ResponsivePack["get_informations"][str(event.sender_id)] = check
+                            Limit.Limit[str(event.sender_id)] = check
                             Limit.tabchi_limit.remove(phone_number)
-                            return False
                         
                     else:
                         await Tabchi(phone_number, event.sender_id).disconnect()
-                        
-                        
                         await client.send_message(event.sender_id, "ربات درون گروهی ک شما گفتین عضو نیست", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
-                        return False
+                        return
                 
                 case (Step.GET_MESSAGE_FOR_SEND_TO_MEMBER_GROUP): # daryaft payam baraye ersal be pv member haye group
+                    
                     try:
-                        
-                        
+                                   
                         Limit.tabchi_limit.add(phone_number)
-                        order_uuid = str(int(time.time())) + str(uuid.uuid4()).replace("-","")[:5]
+                        order_uuid = str(int(time())) + str(uuid4()).replace("-","")[:5]
                         sent = []
                         fname = f"{order_uuid}.on"
                         message = await client.send_message(event.sender_id, 'صبر کنید . . .',buttons=[Button.inline(f"کنسل کردن سفارش",data=f"cancel_order|{fname}")])
                         connect = await Tabchi(phone_number, event.sender_id).connect()
-                        if connect == True:
+
+                        if (connect):
+
                             await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
-                            print("using multi :",check['multi'],f"sending message to {check['group']}")
                             bots = await Database.get_bot(event.sender_id)
-                            if len(bots.keys())>1:
-                                print(len(bots.keys()),"Bot Found")
-                            open(fname,"w").write(".")
+                            open(fname, "w").write(".")
                             sended = 0
                             errors = 0
                             change_req = await Tabchi(phone_number, event.sender_id).pro_send(
                                 group= check["group"],
                                 message= event.message,
-                                send_to_admin= ResponsivePack["send_to_admins"][phone_number],uuid=fname
+                                send_to_admin=Limit.send_to_admin[str(phone_number)],
+                                uuid=fname
                             )
+
                             leached_user = change_req['users']
-                            if change_req["status"] == True:
+
+                            if (change_req["status"]):
                                 await Tabchi(phone_number, event.sender_id).disconnect()
-                            print(len(change_req['sent']),"len sent")
+
                             sent += change_req['sent']
                             sended += len(change_req['sent'])
                             errors += change_req['Error']
 
-                            if len(bots.keys())>1 and check['multi']:
+                            if (len(bots.keys()) > 1 and check['multi']):
+
                                 for tab in bots.keys():
-                                    if tab ==phone_number: continue
-                                    TabchiLimit.append(tab)
+
+                                    if (tab == phone_number):
+                                        continue
+
+                                    Limit.tabchi_limit.add(tab)
                                     connect = await Tabchi(tab, event.sender_id).connect()
-                                    if connect == True:
+
+                                    if (connect):
+
                                         change_req = await Tabchi(tab, event.sender_id).pro_send(
                                             group= check["group"],
                                             message= event.message,
-                                            send_to_admin= ResponsivePack["send_to_admins"][phone_number],uuid=fname,already_sent=sent,users=leached_user,ft=False
+                                            send_to_admin=Limit.send_to_admin[str(phone_number)],
+                                            uuid=fname,
+                                            already_sent=sent,
+                                            users=leached_user,
+                                            ft=False
                                         )
+
                                         sended += len(change_req['sent'])
                                         sent += change_req['sent']
                                         errors += change_req['Error']
-                                        print(len(change_req['sent']),"len sent")
-                                        if change_req["status"] == True:
-                                            TabchiLimit.remove(tab)
+
+                                        if (change_req["status"]):
+
+                                            Limit.tabchi_limit.remove(tab)
                                             await Tabchi(tab, event.sender_id).disconnect()
 
-
-
-                            
-                                
-                                
                                 await client.send_message(
                                     event.sender_id,
-                                    f"""
-            عملیات ارسال به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅
-            📱 شماره : {phone_number}
-            👍 تعداد پیام های ارسال شده : {sended}
-            👎 تعداد پیام های ارسال نشده : {errors}
-            """, 
-                                buttons=InlineTabchiButton(phone_number, type).back_to_menu)
+                                    (
+                                        f"عملیات ارسال به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅"
+                                        f"📱 شماره : {phone_number}"
+                                        f"👍 تعداد پیام های ارسال شده : {sended}"
+                                        f"👎 تعداد پیام های ارسال نشده : {errors}"
+                                    ), 
+                                    buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                                 
-                                Limit.tabchi_limit.remove(phone_number)
+                                delete_step(event.sender_id, phone_number)
                         
                     except Exception as ex:
                         
@@ -791,9 +784,9 @@ class GetInformations:
                     
                     finally:
 
-                        if os.path.exists(fname):
+                        if path.exists(fname):
                             print("deleted")
-                            os.unlink(fname)
+                            unlink(fname)
                 
                 case (Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP): # daryaft payam baraye forward be pv member haye group
                         
@@ -801,37 +794,33 @@ class GetInformations:
                     Limit.tabchi_limit.add(phone_number)
                     message = await client.send_message(event.sender_id, 'صبر کنید . . .')
                     connect = await Tabchi(phone_number, event.sender_id).connect()
-                    if connect == True:
+
+                    if (connect):
                         
                         await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
                         change_req = await Tabchi(phone_number, event.sender_id).pro_forward(
                             group= check["group"],
                             message= event.message,
-                            send_to_admin= ResponsivePack["send_to_admins"][phone_number]
+                            send_to_admin=Limit.send_to_admin[str(phone_number)]
                         )
-                        if change_req["status"] == True:
+                        if (change_req["status"]):
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
-                            
-                            
                             await client.send_message(
                                 event.sender_id,
-                                f"""
-        عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅
-        📱 شماره : {phone_number}
-        👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}
-        👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}
-        """, 
-                            buttons=InlineTabchiButton(phone_number, type).back_to_menu)
+                                (
+                                    f"عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅"
+                                    f"📱 شماره : {phone_number}"
+                                    f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}"
+                                    f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}"
+                                ), 
+                                buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                             
-                            Limit.tabchi_limit.remove(phone_number)
+                            delete_step(event.sender_id, phone_number)
                     
                 case (Step.GET_FIRST_GROUP): # get first group for group to group
                 
-                        
-                    
-                    Limit.tabchi_limit.add(phone_number)
-                    
+                    Limit.tabchi_limit.add(phone_number)    
                     wait_message = await client.send_message(event.sender_id, "صبر کنید")
                     await Tabchi(str(phone_number), event.sender_id).connect()
                     groups = await Tabchi(str(phone_number), event.sender_id).get_groupe_dialogs()
@@ -839,11 +828,13 @@ class GetInformations:
                     if groups[1] != []:
                         
                         group_name = ""
+
                         for i in groups[1]:
                             
                             if str(event.message.message) == str(i.name):
                                 
                                 for ii in groups[1]:
+
                                     if str(ii.name) != str(event.message.message):group_name += (f"<code>{ii.name}</code> , ")
                                     
                                     
@@ -852,153 +843,113 @@ class GetInformations:
                                     await Tabchi(str(phone_number), event.sender_id).disconnect()
                                     check["first_group"] = i
                                     check["part"] = "get_second_group"
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                    Limit.Limit[str(event.sender_id)] = check
                                     Limit.tabchi_limit.remove(phone_number)
                                     await wait_message.delete()
                                     await client.send_message(event.sender_id, f"گروه مقصد کدام است؟\n\n\n\n{group_name}", buttons= BotTextButton.cancel_procec, parse_mode= 'html')
-                                    return True
                                         
                                 else:
-                                    
-                                    
                                     
                                     await Tabchi(str(phone_number), event.sender_id).disconnect()
                                     await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                                     Limit.tabchi_limit.remove(phone_number)
-                                    return False
                                         
                         else:
                             
-                            group_name = ""
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await wait_message.delete()
                             await client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                            ResponsivePack["get_informations"][str(event.sender_id)] = check
-                            Limit.tabchi_limit.remove(phone_number)
-                            return False
-                            
-
+                            Limit.tabchi_limit.remove(phone_number)                            
                         
                     else:
                         
-                        
-                        
                         await Tabchi(str(phone_number), event.sender_id).disconnect()
                         await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        Limit.tabchi_limit.remove(phone_number)
-                        return False
+                        delete_step(event.sender_id, phone_number)
                 
                 case (Step.GET_SECOND_GROUP): #  get first group for group to group
+                    
                     try:
                         
-                        
                         Limit.tabchi_limit.add(phone_number)
-                        
                         wait_message = await client.send_message(event.sender_id, "صبر کنید")
                         await Tabchi(str(phone_number), event.sender_id).connect()
                         groups = await Tabchi(str(phone_number), event.sender_id).get_groupe_dialogs()
                         if groups[1] != []:
                             
                             for i in groups[1]:
+
                                 if str(event.message.message) == str(check["first_group"].name):
                                     
-                                    await Tabchi(str(phone_number), event.sender_id).disconnect()
                                     await wait_message.delete()
                                     await client.send_message(event.sender_id, "این گروه , یه گروه دیگه بگو کصخل", buttons= BotTextButton.cancel_procec)
-                                    ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                    Limit.Limit[str(event.sender_id)] = check
                                     Limit.tabchi_limit.remove(phone_number)
                                 
                                 elif str(event.message.message) == str(i.name):
                                     
                                     check["second_group"] = i 
-                                    
                                     await wait_message.delete()
                                     Users = await Tabchi(phone_number, event.sender_id).get_users_in_group(check["first_group"])
                                     req = await Tabchi(phone_number, event.sender_id).group_to_group(check["first_group"], check["second_group"])
                                     
-                                    await client.send_message(event.sender_id, f"""
-            ادد شده : {req["Add"]}
-            ادد نشده که نشد ادد شن : {req["Error"]}
+                                    await client.send_message(
+                                        event.sender_id,
+                                        (
+                                            f"ادد شده : {req["Add"]}"
+                                            f"ادد نشده که نشد ادد شن : {req["Error"]}"
+                                        ),
+                                        buttons= InlineTabchiButton(phone_number, type).back_to_menu
+                                    )
 
-            """,
-            buttons= InlineTabchiButton(phone_number, type).back_to_menu)
-                                    
-                                    
-                                    
-                                    Limit.tabchi_limit.remove(phone_number)
-                                    await Tabchi(str(phone_number), event.sender_id).disconnect()
-                                    return True
-                                    
-                                
+                                    delete_step(event.sender_id, phone_number)
                                             
                             else:
                                 
                                 await wait_message.delete()
-                                await Tabchi(phone_number, event.sender_id).disconnect()
                                 await client.send_message(event.sender_id, 'ربات در گروهی با این نام جوین نیست, لطفا دقت کنید', buttons= BotTextButton.cancel_procec)
-                                ResponsivePack["get_informations"][str(event.sender_id)] = check
+                                Limit.Limit[str(event.sender_id)] = check
                                 Limit.tabchi_limit.remove(phone_number)
-                                return False
                                 
-
-                            
                         else:
-                            
-                            
                             
                             await Tabchi(str(phone_number), event.sender_id).disconnect()
                             await client.send_message("ربات درون گروه دیگری عضو نیست قربان", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                             Limit.tabchi_limit.remove(phone_number)
-                            return False
 
                     except BotsTooMuchError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "خطای ربات ها خیلی زیاد است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChannelInvalidError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "گروه اشتباه است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChannelPrivateError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "من در گروه نیستم یا نمیشود در گروه ممبر اضافه کرد", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChatAdminRequiredError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "در این گروه جز ادمین ها نمیتوان ممبر اد کرد", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except ChatInvalidError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
+
+                        await client.send_message(event.sender_id, "گروه اشتباه است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                         Limit.tabchi_limit.remove(phone_number)
                     
                     except UsersTooMuchError:
-                        
-                        await Tabchi(phone_number, event.sender_id).disconnect()
-                        await client.send_message(event.sender_id, "", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
-                        
-                        
-                        Limit.tabchi_limit.remove(phone_number)
 
+                        await client.send_message(event.sender_id, "تعداد ممبر های گروه زیاد است", buttons=InlineTabchiButton(phone_number, type).back_to_menu)
+                        Limit.tabchi_limit.remove(phone_number)
+                    
+                    finally:
+
+                        await Tabchi(phone_number, event.sender_id).disconnect()
 
         except AuthKeyUnregisteredError:
             await Tabchi(phone_number, event.sender_id).disconnect()
