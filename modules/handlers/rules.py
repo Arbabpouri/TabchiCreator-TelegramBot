@@ -1,15 +1,57 @@
+from telethon.custom import Message
+
 from modules.database import Database
+from modules.handlers.step import Limit
 
-async def admins_check(event):
-    if event.is_private and event.sender_id in await Database.admin_list() and event.sender_id not in AdminResponsive and event.sender_id not in UserResponsive:
+
+def manual_base(event: Message) -> bool:
+
+    if (not str(event.sender_id) in Limit.Limit):
+
         return True
-    else:
-        return False
+    
+    return False
 
+def get_informations_base(event: Message) -> bool:
 
-async def users_check(event):
-    if event.is_private and event.sender_id not in AdminResponsive and event.sender_id not in UserResponsive:
+    if (str(event.sender_id) in Limit.Limit):
+
         return True
-    else:
-        return False
+    
+    return False
 
+def admins(event: Message) -> bool:
+
+    if (event.sender_id in Database.admin_list()):
+
+        return True
+    
+    return False
+
+def users_move(event: Message) -> bool:
+
+    return manual_base(event)
+    
+def admins_move(event: Message) -> bool:
+
+    if (manual_base(event) and admins(event)):
+
+        return True
+
+    return False
+
+def admins_get_informations(event):
+
+    if (admins(event) and get_informations_base(event)):
+
+        return True
+    
+    return False
+
+def user_get_informations(event):
+    
+    if (manual_base(event) and get_informations_base(event)):
+
+        return True
+    
+    return False
