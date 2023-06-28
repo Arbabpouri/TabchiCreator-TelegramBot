@@ -1,5 +1,5 @@
 from telethon import TelegramClient
-from config import Config, BotConfig
+from config import BotConfig
 
 client = TelegramClient(
     session=BotConfig.session_name,

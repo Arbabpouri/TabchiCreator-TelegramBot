@@ -1,2 +1,2 @@
-from .config import BotConfig, Config
+from .config import BotConfig
 from .strings import Strings

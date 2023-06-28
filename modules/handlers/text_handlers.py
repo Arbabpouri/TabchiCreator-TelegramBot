@@ -64,7 +64,7 @@ class TextHandlers:
                 type = TabchiTypes.pro if (message == BotTextButtonStrings.pro_tabchi) else TabchiTypes.manual
                 price = await Database.bot_price(type.lower())
 
-                if await Database.check_point(event.sender_id) >= price["Bot"]:
+                if await Database.check_point(event.sender_id) >= price['Bot']:
                     
                     await client.send_message(event.sender_id, "لطفا شماره اکانت را وارد کنید", buttons=BotTextButton.cancel_procec)
                     step = CreateNewTabchi(type=type.lower(), price=price, part=Step.GET_PHONE_NUMBER).dict()
@@ -83,13 +83,13 @@ class TextHandlers:
     
 ✍ نام شما : <code>{event.chat.first_name}</code>
 🔢 ایدی عددی شما : <code>{event.sender_id}</code> 
-🤑 موجودی شما : <code>{information["Balance"]} تومان</code>
-🎖 تعداد تبچی های پرو شما : <code>{information["BotNum"]["Pro"]}</code>
-🏅 - تعداد تبچی های معمولی شما : <code>{information["BotNum"]["Normal"]}</code>
+🤑 موجودی شما : <code>{information['Balance']} تومان</code>
+🎖 تعداد تبچی های پرو شما : <code>{information['BotNum']['Pro']}</code>
+🏅 - تعداد تبچی های معمولی شما : <code>{information['BotNum']['Normal']}</code>
 📅 تاریخ امروز : <b>{str(jdatetime.date.today()).replace('-', '/')}</b>
 🕰 ساعت : <b>{str(jdatetime.datetime.now().strftime("%H:%M:%S"))}</b>
 
-🆔 <b>@{Config["UsernameBot"]}</b>
+🆔 <b>@{Config['UsernameBot']}</b>
 """, buttons=BotTextButton.start_menu, parse_mode="html")
                 else:
                     await client.send_message(event.sender_id, "لطفا مجدد استارت کنید\n/start")
@@ -179,7 +179,7 @@ class TextHandlers:
 پنل مدیریت تبجی ها با موفقیت برای شما باز شد✅🙏🏻
 جهت تسریع و بهینه سازی در ربات برای کار با ربات اصلی(تبچی ساز)زمانی که در پنل مدیریت تبچی ها هستید از پنل خارج شوید
 و دکه بستن پنل را بزنید تا از تبچی ساز بتوانید استفاده بفرمایید⚡️💎
-@{Config["UsernameBot"]}
+@{Config['UsernameBot']}
 """, buttons=button)
                 step = WorkWithBot(part=Step.WORK_WITH_TABCHI).dict()
                 Limit.Limit[str(event.sender_id)] = step
@@ -253,7 +253,7 @@ class TextHandlers:
                                 await client.send_message(event.sender_id, 'چنلی برای نمایش وجود ندارد')
                                 break
 
-                    if Pack["ChannelList"] != []:
+                    if Pack['ChannelList'] != []:
 
                         await client.send_message(event.sender_id, f"خب یکی ایدی عددی هرکدام از چنل هارا که میخواهید حذف شود وارد کنید\n{Pack['Channels']}", buttons=BotTextButton.cancel_procec)
                         step = OnlySetPart(part=Step.REMOVE_ADMIN).dict()

@@ -72,8 +72,8 @@ class GetInformations:
             return
         
         check = Limit.Limit[str(event.sender_id)]
-        if ("phone_number" in check): phone_number, type = check["phone_number"], check["type"]
-        part = check["part"]
+        if ("phone_number" in check): phone_number, type = check['phone_number'], check['type']
+        part = check['part']
         
         if event.message.message == '❌ کنسل کردن ❌': # cancel procec
             
@@ -100,12 +100,12 @@ class GetInformations:
                 #             await client.send_message(event.sender_id, 'فقط مقدار مثبت و غیر صفر', buttons= BotTextButton.cancel_procec)
                 #         else:
                 #             getPricec = await Database.bot_price(type)
-                #             Price = int(getPricec["Bot"]) * int(event.message.message)
+                #             Price = int(getPricec['Bot']) * int(event.message.message)
                 #             send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
                 #             await sleep(0.5)
                 #             creat_hash = await Hashing.encoder(event.sender_id, Price)
                 #             pay_button = [
-                #                 [Button.url(f'🏧 پرداخت {Price} هزار تومان', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
+                #                 [Button.url(f'🏧 پرداخت {Price} هزار تومان', f'{Config['HttpsOrHttp']}://{Config['Domain']}:{Config['Port']}/GenLink?ID={creat_hash}')],
                 #                 [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
                 #             ]
                 #             await send.delete()
@@ -126,7 +126,7 @@ class GetInformations:
                 #             send = await client.send_message(event.sender_id, 'درحال ساخت فاکتور لطفا صبر کنید', buttons= Button.clear())
                 #             creat_hash = await Hashing.encoder(event.sender_id, str(event.message.message))
                 #             pay_button = [
-                #                 [Button.url(f'لینک پرداخت', f'{Config["HttpsOrHttp"]}://{Config["Domain"]}:{Config["Port"]}/GenLink?ID={creat_hash}')],
+                #                 [Button.url(f'لینک پرداخت', f'{Config['HttpsOrHttp']}://{Config['Domain']}:{Config['Port']}/GenLink?ID={creat_hash}')],
                 #                 [Button.inline('🔙 برگشت به قبل', 'BackToBuyBotMenu')]
                 #             ]
                 #             await send.delete()
@@ -161,14 +161,14 @@ class GetInformations:
 
                                 await client.send_message(event.sender_id, 'لطفا مدتی منتظر بمانید', buttons=BotTextButton.cancel_procec)
                                 Request = await Generator(phone).send_code_request(
-                                    Limit.Limit[str(event.sender_id)]["type"], 
+                                    Limit.Limit[str(event.sender_id)]['type'], 
                                     event.sender_id
                                 )
                                 
                                 if (Request):
 
-                                    Limit.Limit[str(event.sender_id)]["part"] = Step.GET_CODE
-                                    Limit.Limit[str(event.sender_id)]["phone_number"] = phone
+                                    Limit.Limit[str(event.sender_id)]['part'] = Step.GET_CODE
+                                    Limit.Limit[str(event.sender_id)]['phone_number'] = phone
                                     
                                     await client.send_message(event.sender_id, "کد ارسال شد, کد رو بده بیاد", buttons=BotTextButton.cancel_procec)
 
@@ -229,7 +229,7 @@ class GetInformations:
 
                             await client.send_message(event.sender_id, "مدتی صبر کنید")
                             Request = await Generator(phone_number).create_tabchi(event.message.message)
-                            bot_price = Limit.Limit[str(event.sender_id)]["price"]
+                            bot_price = Limit.Limit[str(event.sender_id)]['price']
 
                             if (Request):
 
@@ -424,15 +424,15 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             
                             
                             await client.send_message(event.sender_id, (
                                 f"عملیات ارسال به همه با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req['Error']}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -454,14 +454,14 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, ( 
                                 f"عملیات ارسال به پیوی ها ها با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req['Error']}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -484,14 +484,14 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
                                 f"عملیات ارسال به گروه ها با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های ارسال شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های ارسال نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های ارسال شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های ارسال نشده : {change_req['Error']}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -516,14 +516,14 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
                                 f"عملیات فوروارد به همه با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های فوروارد شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های فوروارد نشده : {change_req['Error']}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -545,14 +545,14 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
                                 f"عملیات فوروارد به پیوی ها با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های فوروراد شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های فوروراد نشده : {change_req['Error']}\n"
                                 ),
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -575,14 +575,14 @@ class GetInformations:
                             message= event.message,
                         )
 
-                        if (change_req["status"]):
+                        if (change_req['status']):
 
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(event.sender_id, (
                                 f"عملیات فوروراد به گروه ها با موفقیت انجام شد ✅\n"
                                 f"📱 شماره : {phone_number}\n"
-                                f"👍 تعداد پیام های فوروراد شده : {change_req["Sended"]}\n"
-                                f"👎 تعداد پیام های فوروراد نشده : {change_req["Error"]}\n"
+                                f"👍 تعداد پیام های فوروراد شده : {change_req['Sended']}\n"
+                                f"👎 تعداد پیام های فوروراد نشده : {change_req['Error']}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu
                             )
@@ -797,8 +797,8 @@ class GetInformations:
                 case (Step.MULTI_ACCOUNT): # send message to members in group || inja 
 
                     Limit.tabchi_limit.add(phone_number)
-                    check["multi"] = True if event.raw_text.strip() == "بله" else False
-                    check["part"] = Step.GET_MESSAGE_FOR_SEND_TO_MEMBER_GROUP
+                    check['multi'] = True if event.raw_text.strip() == "بله" else False
+                    check['part'] = Step.GET_MESSAGE_FOR_SEND_TO_MEMBER_GROUP
                     Limit.Limit[str(event.sender_id)] = check
                     await event.reply('پیامتو بده',buttons= BotTextButton.cancel_procec)
                     Limit.tabchi_limit.remove(phone_number)
@@ -818,8 +818,8 @@ class GetInformations:
                             if str(event.message.message) == str(i.name):
 
                                 await Tabchi(phone_number, event.sender_id).disconnect()
-                                check["group"] = i
-                                check["part"] = Step.MULTI_ACCOUNT
+                                check['group'] = i
+                                check['part'] = Step.MULTI_ACCOUNT
                                 Limit.Limit[str(event.sender_id)] = check
                                 await wait_message.delete()
                                 await event.reply("آیا میخواهید به صورت مولتی اکانت ارسال شود؟",buttons=[Button.text("بله",resize=True,single_use=True),Button.text("خیر",resize=True,single_use=True)])
@@ -853,8 +853,8 @@ class GetInformations:
                             if str(event.message.message) == str(i.name):
 
                                 await Tabchi(phone_number, event.sender_id).disconnect()
-                                check["group"] = i
-                                check["part"] = Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP
+                                check['group'] = i
+                                check['part'] = Step.GET_MESSAGE_FOR_FORWARD_TO_MEMBER_GROUP
                                 Limit.Limit[str(event.sender_id)] = check
                                 await wait_message.delete()
                                 await client.send_message(event.sender_id, 'پیامتو بده', buttons= BotTextButton.cancel_procec)
@@ -893,7 +893,7 @@ class GetInformations:
                             sended = 0
                             errors = 0
                             change_req = await Tabchi(phone_number, event.sender_id).pro_send(
-                                group= check["group"],
+                                group= check['group'],
                                 message= event.message,
                                 send_to_admin=Limit.send_to_admin[str(phone_number)],
                                 uuid=file_name
@@ -901,7 +901,7 @@ class GetInformations:
 
                             leached_user = change_req['users']
 
-                            if (change_req["status"]):
+                            if (change_req['status']):
                                 await Tabchi(phone_number, event.sender_id).disconnect()
 
                             sent += change_req['sent']
@@ -921,7 +921,7 @@ class GetInformations:
                                     if (connect):
 
                                         change_req = await Tabchi(tab, event.sender_id).pro_send(
-                                            group= check["group"],
+                                            group= check['group'],
                                             message= event.message,
                                             send_to_admin=Limit.send_to_admin[str(phone_number)],
                                             uuid=file_name,
@@ -934,7 +934,7 @@ class GetInformations:
                                         sent += change_req['sent']
                                         errors += change_req['Error']
 
-                                        if (change_req["status"]):
+                                        if (change_req['status']):
 
                                             Limit.tabchi_limit.remove(tab)
                                             await Tabchi(tab, event.sender_id).disconnect()
@@ -942,7 +942,7 @@ class GetInformations:
                                 await client.send_message(
                                     event.sender_id,
                                     (
-                                        f"عملیات ارسال به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅\n"
+                                        f"عملیات ارسال به اعضای گروه {check['group'].name} با موفقیت انجام شد ✅\n"
                                         f"📱 شماره : {phone_number}\n"
                                         f"👍 تعداد پیام های ارسال شده : {sended}\n"
                                         f"👎 تعداد پیام های ارسال نشده : {errors}\n"
@@ -972,20 +972,20 @@ class GetInformations:
                         
                         await client.send_message(event.sender_id, 'تا پایان عملیات صبر کنید', buttons= BotTextButton.start_menu)
                         change_req = await Tabchi(phone_number, event.sender_id).pro_forward(
-                            group= check["group"],
+                            group= check['group'],
                             message= event.message,
                             send_to_admin=Limit.send_to_admin[str(phone_number)]
                         )
-                        if (change_req["status"]):
+                        if (change_req['status']):
                             
                             await Tabchi(phone_number, event.sender_id).disconnect()
                             await client.send_message(
                                 event.sender_id,
                                 (
-                                    f"عملیات فوروارد به اعضای گروه {check["group"].name} با موفقیت انجام شد ✅\n"
+                                    f"عملیات فوروارد به اعضای گروه {check['group'].name} با موفقیت انجام شد ✅\n"
                                     f"📱 شماره : {phone_number}\n"
-                                    f"👍 تعداد پیام های فوروارد شده : {change_req["Sended"]}\n"
-                                    f"👎 تعداد پیام های فوروارد نشده : {change_req["Error"]}\n"
+                                    f"👍 تعداد پیام های فوروارد شده : {change_req['Sended']}\n"
+                                    f"👎 تعداد پیام های فوروارد نشده : {change_req['Error']}\n"
                                 ), 
                                 buttons=InlineTabchiButton(phone_number, type).back_to_menu)
                             
@@ -1014,8 +1014,8 @@ class GetInformations:
                                 if group_name != "":
                                     
                                     await Tabchi(str(phone_number), event.sender_id).disconnect()
-                                    check["first_group"] = i
-                                    check["part"] = "get_second_group"
+                                    check['first_group'] = i
+                                    check['part'] = "get_second_group"
                                     Limit.Limit[str(event.sender_id)] = check
                                     Limit.tabchi_limit.remove(phone_number)
                                     await wait_message.delete()
@@ -1052,7 +1052,7 @@ class GetInformations:
                             
                             for i in groups[1]:
 
-                                if str(event.message.message) == str(check["first_group"].name):
+                                if str(event.message.message) == str(check['first_group'].name):
                                     
                                     await wait_message.delete()
                                     await client.send_message(event.sender_id, "این گروه , یه گروه دیگه بگو کصخل", buttons= BotTextButton.cancel_procec)
@@ -1061,16 +1061,16 @@ class GetInformations:
                                 
                                 elif str(event.message.message) == str(i.name):
                                     
-                                    check["second_group"] = i 
+                                    check['second_group'] = i 
                                     await wait_message.delete()
-                                    Users = await Tabchi(phone_number, event.sender_id).get_users_in_group(check["first_group"])
-                                    req = await Tabchi(phone_number, event.sender_id).group_to_group(check["first_group"], check["second_group"])
+                                    Users = await Tabchi(phone_number, event.sender_id).get_users_in_group(check['first_group'])
+                                    req = await Tabchi(phone_number, event.sender_id).group_to_group(check['first_group'], check['second_group'])
                                     
                                     await client.send_message(
                                         event.sender_id,
                                         (
-                                            f"ادد شده : {req["Add"]}\n"
-                                            f"ادد نشده که نشد ادد شن : {req["Error"]}\n"
+                                            f"ادد شده : {req['Add']}\n"
+                                            f"ادد نشده که نشد ادد شن : {req['Error']}\n"
                                         ),
                                         buttons= InlineTabchiButton(phone_number, type).back_to_menu
                                     )
@@ -1155,7 +1155,7 @@ class GetInformations:
     @staticmethod
     async def from_admin(event):
 
-        part = Limit.Limit[str(event.sender_id)]["part"]
+        part = Limit.Limit[str(event.sender_id)]['part']
 
         match (part):
 
