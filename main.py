@@ -1,6 +1,5 @@
 from telethon.events import NewMessage, CallbackQuery
 from os import mkdir, path
-from logging import warning
 
 from modules.app import client
 from modules.handlers import (
@@ -14,7 +13,7 @@ from modules.handlers import (
 )
 
 
-def main():
+def create_handlers():
 
     if (not path.exists(r"./sessions")):
         mkdir("./sessions")
@@ -44,14 +43,17 @@ def main():
         event=NewMessage(func=admins_get_informations)
     )
 
-    client.run_until_disconnected()
+    
 
 
 
 if __name__ == "__main__":
 
-    main()
+    print("Bot runed")
+    create_handlers()
+    print("Handlers created")
+    client.run_until_disconnected()
 
 else:
 
-    warning("python main.py, can't import from main.py")
+    print("python main.py, can't import from main.py")

@@ -67,7 +67,7 @@ class BotTextButton:
             Button.text(BotTextButtonStrings.admins_list, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.back, resize=True, single_use=True)
+            Button.text(BotTextButtonStrings.back_to_creator_panel, resize=True, single_use=True)
         ]
     ]
 
@@ -84,7 +84,7 @@ class BotTextButton:
             Button.text(BotTextButtonStrings.user_informations, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.back, resize=True, single_use=True)
+            Button.text(BotTextButtonStrings.back_to_creator_panel, resize=True, single_use=True)
         ]
     ]
 
@@ -97,7 +97,7 @@ class BotTextButton:
             Button.text(BotTextButtonStrings.channels_list, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.back, resize=True, single_use=True)
+            Button.text(BotTextButtonStrings.back_to_creator_panel, resize=True, single_use=True)
         ]
     ]
 
@@ -107,7 +107,7 @@ class BotTextButton:
             Button.text(BotTextButtonStrings.send_to_all, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.back, resize=True, single_use=True)
+            Button.text(BotTextButtonStrings.back_to_creator_panel, resize=True, single_use=True)
         ]
     ]
 

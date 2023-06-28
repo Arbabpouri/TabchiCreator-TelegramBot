@@ -9,7 +9,7 @@ from modules.tools.forced_join import forced_to_join
 from modules.buttons import BotTextButton, BotTextButtonStrings, UrlButton, BotInlineButton
 from modules.app import client
 from modules.database import Database
-from config import Config
+from config import BotConfig
 from modules.enums.enums import TabchiTypes
 from modules.models import *
 
@@ -89,7 +89,7 @@ class TextHandlers:
 📅 تاریخ امروز : <b>{str(jdatetime.date.today()).replace('-', '/')}</b>
 🕰 ساعت : <b>{str(jdatetime.datetime.now().strftime("%H:%M:%S"))}</b>
 
-🆔 <b>@{Config['UsernameBot']}</b>
+🆔 <b>@{BotConfig.bot_username}</b>
 """, buttons=BotTextButton.start_menu, parse_mode="html")
                 else:
                     await client.send_message(event.sender_id, "لطفا مجدد استارت کنید\n/start")
@@ -179,7 +179,7 @@ class TextHandlers:
 پنل مدیریت تبجی ها با موفقیت برای شما باز شد✅🙏🏻
 جهت تسریع و بهینه سازی در ربات برای کار با ربات اصلی(تبچی ساز)زمانی که در پنل مدیریت تبچی ها هستید از پنل خارج شوید
 و دکه بستن پنل را بزنید تا از تبچی ساز بتوانید استفاده بفرمایید⚡️💎
-@{Config['UsernameBot']}
+@{BotConfig.bot_username}
 """, buttons=button)
                 step = WorkWithBot(part=Step.WORK_WITH_TABCHI).dict()
                 Limit.Limit[str(event.sender_id)] = step
@@ -209,7 +209,7 @@ class TextHandlers:
 🗣 - تعداد چنل های قفل شده : <code>{str(len(await Database.channel_list()))}</code>
 📅 تاریخ امروز : <b>{str(jdatetime.date.today()).replace('-', '/')}</b>
 🕰 ساعت : <b>{str(jdatetime.datetime.now().strftime("%H:%M:%S"))}</b>
-🆔 @{Config['UsernameBot']}
+🆔 @{BotConfig.bot_username}
             """, buttons=BotTextButton.creator_panel, parse_mode='html')
 
             case (BotTextButtonStrings.channel_part):
@@ -218,7 +218,7 @@ class TextHandlers:
 
             case (BotTextButtonStrings.add_channel):
 
-                await client.send_message(event.sender_id, f"🌹 خب ببین {event.chat.first_name} کامل گوش بده ببین چی میگم.😎\n✅ برای افزودن قفل چنل باید این کاراییو که میگم  به درستی انجام بدی وگرنه نمیتونم کمکت کنم و شرمندت میشم.😢\n1️⃣ اولین کار اینه که منو (رباتو) توی چنلی که میخوای قفل شه ادمین کنی.\n2️⃣ دومین مرحله اینه که یه پیام (ترجیحا به صورت متن باشه) از همون چنل که منو ادمین کردی توش برام بفرستی تا بتونم مشخصاتشو در بیارم و قفل شم روش.\n3️⃣ قفل میشم روش و میتونی لذت ببری.\n🔴 #تذکر = یادت نره ربات رو از ادمینی در نیاری وگرنه از لیست چنلای قفل شده پاکش میکنم.🔴\n🆔 @{Config['UsernameBot']}", buttons=BotTextButton.cancel_procec)
+                await client.send_message(event.sender_id, f"🌹 خب ببین {event.chat.first_name} کامل گوش بده ببین چی میگم.😎\n✅ برای افزودن قفل چنل باید این کاراییو که میگم  به درستی انجام بدی وگرنه نمیتونم کمکت کنم و شرمندت میشم.😢\n1️⃣ اولین کار اینه که منو (رباتو) توی چنلی که میخوای قفل شه ادمین کنی.\n2️⃣ دومین مرحله اینه که یه پیام (ترجیحا به صورت متن باشه) از همون چنل که منو ادمین کردی توش برام بفرستی تا بتونم مشخصاتشو در بیارم و قفل شم روش.\n3️⃣ قفل میشم روش و میتونی لذت ببری.\n🔴 #تذکر = یادت نره ربات رو از ادمینی در نیاری وگرنه از لیست چنلای قفل شده پاکش میکنم.🔴\n🆔 @{BotConfig.bot_username}", buttons=BotTextButton.cancel_procec)
                 step = OnlySetPart(part=Step.ADD_CHANNEL).dict()
                 Limit.Limit[str(event.sender_id)] = step
 

@@ -5,7 +5,7 @@ from telethon.tl.functions.photos import UploadProfilePhotoRequest
 from telethon.tl.functions.channels import InviteToChannelRequest 
 from telethon.tl.types import ChannelParticipantsAdmins
 from telethon.errors import *
-from Database.Database import Database
+from modules.database import Database
 from math import ceil
 from asyncio import sleep
 from random import randint

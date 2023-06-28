@@ -1,1 +1,1 @@
-from tabchi import Tabchi
+from .tabchi import Tabchi

@@ -5,10 +5,10 @@ from telethon.tl.functions.channels import GetFullChannelRequest, GetParticipant
 
 from modules.app import client
 from modules.database import Database
-from config import Config
+from config import BotConfig
 
 
-async def forced_to_join(UserID, Link=f"https://t.me/{Config['UsernameBot']}?start"):
+async def forced_to_join(UserID, Link=f"https://t.me/{BotConfig.bot_username}?start"):
     Channels_ID = await Database.channel_list()
     if Channels_ID == []:
         return True
@@ -40,8 +40,8 @@ async def forced_to_join(UserID, Link=f"https://t.me/{Config['UsernameBot']}?sta
                 await client.send_message(PeerUser(int(UserID)), 'برای تایید شدن عضو شید', buttons=Buttons)
             else:
                 return True
-        except Exception as ex:
-            print(ex,"ggg3")
+        except Exception:
+            pass
     else:
         print('UserID not numeric or type(Channels_ID) is not list')
 

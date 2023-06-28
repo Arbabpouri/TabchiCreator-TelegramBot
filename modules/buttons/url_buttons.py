@@ -1,6 +1,6 @@
 from telethon import Button
 
-from config import Config
+from config import BotConfig
 
 Hashing = ...
 class UrlButton:

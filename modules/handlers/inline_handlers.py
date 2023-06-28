@@ -48,7 +48,7 @@ class InlineHandlers:
             type, phone = data.split("-")[::-1][:2]
             data = TabchiInlineButtonData(phone, type)
 
-            if (Uptime[phone]["Uptime"] <= 0):
+            if (Uptime[phone]['Uptime'] <= 0):
 
                 await event.answer('اشتراک این ربات تمام شده و نمیتوانید با ان کار کنید')
                 return
@@ -90,7 +90,7 @@ class InlineHandlers:
             elif (data.control_panel):
                 
                 if (not phone in Limit.send_to_admin):
-                    Limit.send_to_admin["send_to_admins"][phone] = False
+                    Limit.send_to_admin['send_to_admins'][phone] = False
                     
                 buttons = InlineTabchiButton(phone, type).pro_main_panel if type.lower() == "pro" else InlineTabchiButton(phone, type).normal_keyboard
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
@@ -252,13 +252,13 @@ class InlineHandlers:
                 await Tabchi(phone, event.sender_id).connect()
                 stats = await Tabchi(phone, event.sender_id).stats()
                 await event.edit((
-                    f"🤵‍♂️ نام اکانت : {stats["first_name"]}\n\n"
-                    f"👨‍👩‍👧‍👦 نام خانوادگی : {stats["last_name"]}\n\n"
-                    f"🔢 ایدی عددی : {stats["user_id"]}\n\n"
-                    f"🆔 یوزرنیم : @{stats["username"]}\n\n"
-                    f"📱 شماره تلفن : +{stats["phone"]}\n\n"
-                    f"⏳ اشتراک : {stats["uptime"]} روز دیگر\n\n"
-                    f"⁉️ نوع : {stats["type"]}\n\n"
+                    f"🤵‍♂️ نام اکانت : {stats['first_name']}\n\n"
+                    f"👨‍👩‍👧‍👦 نام خانوادگی : {stats['last_name']}\n\n"
+                    f"🔢 ایدی عددی : {stats['user_id']}\n\n"
+                    f"🆔 یوزرنیم : @{stats['username']}\n\n"
+                    f"📱 شماره تلفن : +{stats['phone']}\n\n"
+                    f"⏳ اشتراک : {stats['uptime']} روز دیگر\n\n"
+                    f"⁉️ نوع : {stats['type']}\n\n"
                     f"@{BotConfig.bot_username}"
                     ),
                     buttons=InlineTabchiButton(phone_number=phone, type=type).back_to_menu
@@ -505,7 +505,7 @@ class InlineHandlers:
     #         elif data == "CustomSharj":
     #             await event.edit("چقدر میخوای شارژ کنی (به تومان بگو)؟", buttons= Buttons.CancelProcec)
     #             UserResponsive.append(event.sender_id)
-    #             ResponsivePack["get_informations"][str(event.sender_id)] = {
+    #             ResponsivePack['get_informations'][str(event.sender_id)] = {
     #                 "part" : "get_custom_cash"
     #             }
             
@@ -530,7 +530,7 @@ class InlineHandlers:
     #         elif data == "BuyProTabchi":
     #             await event.edit("چنتا میخوای؟", buttons= Buttons.CancelProcec)
     #             UserResponsive.append(event.sender_id)
-    #             ResponsivePack["get_informations"][str(event.sender_id)] = {
+    #             ResponsivePack['get_informations'][str(event.sender_id)] = {
     #                 "part" : "get_num_bot",
     #                 "type" : "pro"
     #             }
@@ -538,7 +538,7 @@ class InlineHandlers:
     #         elif data == "BuyNormalTabchi":
     #             UserResponsive.append(event.sender_id)
     #             await event.edit("چنتا میخوای؟", buttons= Buttons.CancelProcec)
-    #             ResponsivePack["get_informations"][str(event.sender_id)] = {
+    #             ResponsivePack['get_informations'][str(event.sender_id)] = {
     #                 "part" : "get_num_bot",
     #                 "type" : "normal"
     #             }
@@ -551,7 +551,7 @@ class InlineHandlers:
     #         elif data.startswith("Extension-"):
     #             data = data.replace("Extension-", "").split("-")
     #             balance = await Database.all_informations(event.sender_id)
-    #             balance = balance["Balance"]
+    #             balance = balance['Balance']
     #             price = await Database.bot_price(data[2])
     #             price = price[data[0]]
     #             if balance >= price:
