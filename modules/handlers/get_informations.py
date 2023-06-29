@@ -67,15 +67,12 @@ class GetInformations:
 
     @staticmethod
     async def from_user(event):
-
-        if event.message.message == '/start':
-            return
         
         check = Limit.Limit[str(event.sender_id)]
         if ("phone_number" in check): phone_number, type = check['phone_number'], check['type']
         part = check['part']
         
-        if event.message.message == '❌ کنسل کردن ❌': # cancel procec
+        if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
             
             if phone_number in Limit.tabchi_limit: Limit.tabchi_limit(phone_number)
 
@@ -1154,6 +1151,14 @@ class GetInformations:
 
     @staticmethod
     async def from_admin(event):
+
+        if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
+            
+            del Limit.Limit[str(event.sender_id)]
+            message = await client.send_message(event.sender_id, 'لطفا صبر کنید', buttons=BotTextButton.start_menu)
+            await client.send_message(event.sender_id ,'عملیات کنسل شد', buttons=InlineTabchiButton().back_to_menu)
+        
+            return
 
         part = Limit.Limit[str(event.sender_id)]['part']
 
