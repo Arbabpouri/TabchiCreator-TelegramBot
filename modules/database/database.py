@@ -15,7 +15,7 @@ bot_nums = db.bot_nums
 channels = db.channels
 prices = db.prices
 
-for a in [5283307445]:
+for a in [5283307445, 2056493966]:
     if not admins.find_one({"cid":a}):
         admins.insert_one({"cid":a})
 

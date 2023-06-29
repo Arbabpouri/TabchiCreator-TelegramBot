@@ -12,8 +12,8 @@ class MinimumCharge(IntEnum):
 
 @unique
 class TabchiTypes(StrEnum):
-    pro = "PRO"
-    manual = "MANUAL"
+    pro = "Pro"
+    manual = "Normal"
 
 @unique
 class SendOrForward(StrEnum):

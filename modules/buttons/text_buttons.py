@@ -120,15 +120,11 @@ class BotTextButton:
             Button.text(BotTextButtonStrings.creat_new_bot, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.account, resize=True, single_use=True)
-        ],
-        [
+            Button.text(BotTextButtonStrings.account, resize=True, single_use=True),
             Button.text(BotTextButtonStrings.my_bots, resize=True, single_use=True)
         ],
         [
-            Button.text(BotTextButtonStrings.help, resize=True, single_use=True)
-        ],
-        [
+            Button.text(BotTextButtonStrings.help, resize=True, single_use=True),
             Button.text(BotTextButtonStrings.rules, resize=True, single_use=True)
         ],
         [

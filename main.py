@@ -28,11 +28,11 @@ def create_handlers():
     )
     client.add_event_handler(
         callback=InlineHandlers.user_move,
-        event=NewMessage(func=users_move)
+        event=CallbackQuery(func=users_move)
     )
     client.add_event_handler(
         callback=InlineHandlers.work_with_tabchi,
-        event=NewMessage(func=users_move)
+        event=CallbackQuery(func=users_move)
     )
     client.add_event_handler(
         callback=GetInformations.from_user,

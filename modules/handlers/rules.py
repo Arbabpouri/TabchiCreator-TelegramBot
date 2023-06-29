@@ -1,7 +1,9 @@
 from telethon.custom import Message
+from asyncio import get_event_loop
 
 from modules.database import Database
 from modules.handlers.step import Limit
+
 
 
 def manual_base(event: Message) -> bool:
@@ -20,9 +22,9 @@ def get_informations_base(event: Message) -> bool:
     
     return False
 
-def admins(event: Message) -> bool:
+async def admins(event: Message) -> bool:
 
-    if (event.sender_id in Database.admin_list()):
+    if (event.sender_id in await Database.admin_list()):
 
         return True
     
@@ -32,17 +34,17 @@ def users_move(event: Message) -> bool:
 
     return manual_base(event)
     
-def admins_move(event: Message) -> bool:
+async def admins_move(event: Message) -> bool:
 
-    if (manual_base(event) and admins(event)):
+    if (manual_base(event) and await admins(event)):
 
         return True
 
     return False
 
-def admins_get_informations(event):
+async def admins_get_informations(event):
 
-    if (admins(event) and get_informations_base(event)):
+    if (await admins(event) and get_informations_base(event)):
 
         return True
     

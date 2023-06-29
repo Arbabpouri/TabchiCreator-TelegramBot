@@ -62,12 +62,12 @@ class TextHandlers:
             case (BotTextButtonStrings.pro_tabchi | BotTextButtonStrings.manual_tabchi):
 
                 type = TabchiTypes.pro if (message == BotTextButtonStrings.pro_tabchi) else TabchiTypes.manual
-                price = await Database.bot_price(type.lower())
-
+                price = await Database.bot_price(type)
+                print(price)
                 if await Database.check_point(event.sender_id) >= price['Bot']:
                     
                     await client.send_message(event.sender_id, "لطفا شماره اکانت را وارد کنید", buttons=BotTextButton.cancel_procec)
-                    step = CreateNewTabchi(type=type.lower(), price=price, part=Step.GET_PHONE_NUMBER).dict()
+                    step = CreateNewTabchi(type=type, price=price, part=Step.GET_PHONE_NUMBER).dict()
                     Limit.Limit[str(event.sender_id)] = step
 
                 else:
@@ -167,7 +167,7 @@ class TextHandlers:
 
             case (BotTextButtonStrings.my_bots):
 
-                button: list = BotInlineButton.tabchis_list(int(event.sender_id))
+                button: list = await BotInlineButton.tabchis_list(int(event.sender_id))
                 if (not button):
                     await client.send_message(event.chat_id, "شما رباتی ندارید")
                     return
