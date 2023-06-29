@@ -1157,7 +1157,6 @@ class GetInformations:
             del Limit.Limit[str(event.sender_id)]
             message = await client.send_message(event.sender_id, 'لطفا صبر کنید', buttons=BotTextButton.start_menu)
             await client.send_message(event.sender_id ,'عملیات کنسل شد', buttons=InlineTabchiButton().back_to_menu)
-        
             return
 
         part = Limit.Limit[str(event.sender_id)]['part']
