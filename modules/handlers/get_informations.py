@@ -216,7 +216,7 @@ class GetInformations:
                     except Exception as error:
                         
                         delete_step(event.sender_id, phone)
-                        try: remove(fr"./sessions/{phone[1]}.session")
+                        try: remove(fr"/{phone[1]}.session")
                         except: pass
 
                         await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=BotTextButton.start_menu)
