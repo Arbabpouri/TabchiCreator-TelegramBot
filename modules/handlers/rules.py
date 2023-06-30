@@ -1,5 +1,4 @@
 from telethon.custom import Message
-from asyncio import get_event_loop
 
 from modules.database import Database
 from modules.handlers.step import Limit
