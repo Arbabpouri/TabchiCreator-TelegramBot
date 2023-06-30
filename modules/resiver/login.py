@@ -116,7 +116,7 @@ class Generator:
 
                 # Add tabchi to database
                 await Database.add_tabchi(
-                    user_id=clients[str(self.phone_number)]["user_id"],
+                    UserID=clients[str(self.phone_number)]["user_id"],
                     ApiID=clients[str(self.phone_number)]["api_id"],
                     ApiHash=clients[str(self.phone_number)]["api_hash"],
                     AppVersion=clients[str(self.phone_number)]["app_version"],
