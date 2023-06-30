@@ -1,4 +1,3 @@
-from modules.handlers.step import Step, Limit
 from telethon.errors import (
     AuthKeyUnregisteredError,
     UserDeactivatedBanError,
@@ -30,11 +29,13 @@ from telethon.errors import (
 )
 from telethon.tl.functions.channels import GetFullChannelRequest
 from telethon.types import PeerUser, PeerChannel
-from os import remove, path, unlink
+from os import remove, path, unlink, listdir
 from time import time
 from uuid import uuid4
 import jdatetime
 
+
+from modules.handlers.step import Step, Limit
 from config import BotConfig
 from modules.tools.sender import send_to_all
 from modules.enums.enums import SendOrForward
@@ -74,7 +75,13 @@ class GetInformations:
         
         if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
             
-            if phone_number in Limit.tabchi_limit: Limit.tabchi_limit(phone_number)
+            if (phone_number in Limit.tabchi_limit): Limit.tabchi_limit(phone_number)
+            if (part == Step.GET_CODE):
+                
+                if (f"{phone_number}.session" in listdir()):
+
+                    try:remove(f"{phone_number}.session")
+                    except: pass
 
             del Limit.Limit[str(event.sender_id)]
             message = await client.send_message(event.sender_id, 'عملیات کنسل شد', buttons=BotTextButton.start_menu)        
