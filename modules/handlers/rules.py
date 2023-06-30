@@ -3,12 +3,14 @@ from asyncio import get_event_loop
 
 from modules.database import Database
 from modules.handlers.step import Limit
+from modules.buttons.text_buttons import BotTextButtonStrings
 
 
 
 def manual_base(event: Message) -> bool:
 
-    if (not str(event.sender_id) in Limit.Limit):
+    if (event.message.message == BotTextButtonStrings.start or
+        not str(event.sender_id) in Limit.Limit):
 
         return True
     
