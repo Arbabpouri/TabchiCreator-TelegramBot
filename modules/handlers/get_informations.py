@@ -77,10 +77,7 @@ class GetInformations:
             if phone_number in Limit.tabchi_limit: Limit.tabchi_limit(phone_number)
 
             del Limit.Limit[str(event.sender_id)]
-            message = await client.send_message(event.sender_id, 'لطفا صبر کنید', buttons=BotTextButton.start_menu)
-            await client.send_message(event.sender_id ,'عملیات کنسل شد', buttons=InlineTabchiButton().back_to_menu)
-        
-            
+            message = await client.send_message(event.sender_id, 'عملیات کنسل شد', buttons=BotTextButton.start_menu)        
             return
         
         try:
@@ -269,8 +266,9 @@ class GetInformations:
                             except: pass
                             await client.send_message(event.sender_id, "برای اکانت شما مشکلی پیش امد مجدد تلاش کنید", buttons=BotTextButton.start_menu)
                             
-                        except Exception:
+                        except Exception as ex:
 
+                            print(ex)
                             del Limit.Limit[str(event.sender_id)]
                             try: remove(fr"{phone}.session")
                             except: pass

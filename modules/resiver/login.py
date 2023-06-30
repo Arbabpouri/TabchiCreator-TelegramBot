@@ -1,4 +1,4 @@
-from telethon.errors import PhoneCodeEmptyError
+from telethon.errors import PhoneCodeEmptyError, PhoneCodeExpiredError
 from telethon import TelegramClient
 from os import remove, listdir
 from shutil import copyfile
@@ -103,10 +103,12 @@ class Generator:
         
         if (str(self.phone_number) in clients):
 
-            try:
+            client: TelegramClient = clients[str(self.phone_number)]["app"]
 
-                await clients[str(self.phone_number)]["app"].connect()
-                await clients[str(self.phone_number)]["app"].sign_in(
+            try:
+                
+                await client.connect()
+                await client.sign_in(
                     phone=str(self.phone_number),
                     code=int(Code),
                     phone_code_hash=str(clients[str(self.phone_number)]["phone_code_hash"])
@@ -125,7 +127,7 @@ class Generator:
                     Language=clients[str(self.phone_number)]["lang_code"],
                     Uptime=Uptimes.one_month,
                 )
-
+                await client.disconnect()
                 copyfile(fr"{self.phone_number}.session", fr"./sessions/{self.phone_number}.session")
                 remove(fr"{self.phone_number}.session")
                 del clients[str(self.phone_number)]
@@ -133,8 +135,9 @@ class Generator:
                 return True
 
 
-            except PhoneCodeEmptyError:
+            except (PhoneCodeEmptyError, PhoneCodeExpiredError):
 
+                await client.disconnect()
                 raise BadCode("Code not is True for login to account")
 
             except Exception as ex:
@@ -144,19 +147,13 @@ class Generator:
                     await clients[str(self.phone_number)].log_out()
                 except :
                     pass
-
+                
+                await client.disconnect()
                 session = fr"{self.phone_number}.session"
                 if (str(self.phone_number) in clients): del clients[str(self.phone_number)]
                 if (session in listdir()): remove(session)
 
                 raise ex
-            
-            finally:
-
-                try:
-                    await clients[str(self.phone_number)]["app"].disconnect()
-                except :
-                    pass
 
         else:
 

@@ -53,7 +53,7 @@ async def admins_get_informations(event):
 
 def user_get_informations(event):
     
-    if (manual_base(event) and get_informations_base(event)):
+    if (get_informations_base(event)):
 
         return True
     
