@@ -66,9 +66,10 @@ class GetInformations:
 
     @staticmethod
     async def from_user(event):
-        print('hello')
+
         check = Limit.Limit[str(event.sender_id)]
-        if ("phone_number" in check): phone_number, type = check['phone_number'], check['type']
+        if ("phone_number" in check): 
+            phone_number, type = check['phone_number'], check['type']
         part = check['part']
         
         if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
@@ -139,7 +140,7 @@ class GetInformations:
 
                     try:
 
-                        phone = await is_phone(str(event.message.message))
+                        phone = is_phone(str(event.message.message))
 
                         if (not phone):
 
@@ -151,11 +152,20 @@ class GetInformations:
 
                             if str(event.message.message) in get_numbers:
 
-                                await client.send_message(event.sender_id, "این شماره در دیتابیس ما وجود دارد لطفا یک شماره دیگر ارسال کنید", buttons= BotTextButton.cancel_procec)
+                                await client.send_message(
+                                    event.sender_id, 
+                                    "این شماره در دیتابیس ما وجود دارد لطفا یک شماره دیگر ارسال کنید", 
+                                    buttons= BotTextButton.cancel_procec
+                                )
                             
                             else:
 
-                                await client.send_message(event.sender_id, 'لطفا مدتی منتظر بمانید', buttons=BotTextButton.cancel_procec)
+                                await client.send_message(
+                                    event.sender_id,
+                                    'لطفا مدتی منتظر بمانید', 
+                                    buttons=BotTextButton.cancel_procec
+                                )
+
                                 Request = await Generator(phone).send_code_request(
                                     Limit.Limit[str(event.sender_id)]['type'], 
                                     event.sender_id
