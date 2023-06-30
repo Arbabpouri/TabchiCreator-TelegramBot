@@ -22,9 +22,8 @@ class TextHandlers:
         message = str(event.message.message)
 
         if (not await forced_to_join(event.sender_id)):
-            print(1)
             return
-        print(2)
+
         match (message):
 
 

@@ -1,7 +1,10 @@
 from telethon.events import NewMessage, CallbackQuery
+from aiocron import crontab
 from os import mkdir, path
 
+
 from modules.app import client
+from modules.tools.cron_jobs import deduct_tabchi_uptime
 from modules.handlers import (
     GetInformations,
     InlineHandlers,
@@ -42,11 +45,11 @@ def create_handlers():
         callback=InlineHandlers.work_with_tabchi,
         event=CallbackQuery(func=users_move)
     )
+    crontab(
+        spec = "* * * * *",
+        func=deduct_tabchi_uptime
+    )
     
-
-    
-
-
 
 if __name__ == "__main__":
 

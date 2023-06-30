@@ -42,8 +42,8 @@ if not bot_nums.find_one({}):
 
 def user_list():
     res = list(map(lambda x:x['cid'],accounts.find()))
-    print(res)
     return res
+
 class Database:
     
     # Channels Pack
@@ -140,7 +140,7 @@ class Database:
 
     # User Pack
     async def add_user_to_database(UserID:int):
-        print([i for i in accounts.find({})])
+
         if not accounts.find_one({"cid":int(UserID)}):
             accounts.insert_one({
                 'cid':UserID,
@@ -150,10 +150,7 @@ class Database:
                     "Normal" : 0
                 },
                 "TabchiList" : {}
-            })
-
-            print(f"user {UserID} added")
-         
+            })         
             
     async def user_list():
         return list(map(lambda x:int(x['cid']),accounts.find()))
