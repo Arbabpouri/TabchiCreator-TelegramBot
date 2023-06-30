@@ -352,19 +352,19 @@ class TextHandlers:
 
             case (BotTextButtonStrings.increases_point):
 
-                step = OnlySetPart(part=Step.INCREASES_BALANCE_FOR_ALL).dict()
+                step = OnlySetPart(part=Step.INCREASES_BALANCE).dict()
                 Limit.Limit[str(event.sender_id)] = step
                 await client.send_message(event.sender_id, "user:amount", buttons=BotTextButton.cancel_procec)
 
             case (BotTextButtonStrings.deduct_point):
 
-                step = OnlySetPart(part=Step.INCREASES_BALANCE_FOR_ALL).dict()
+                step = OnlySetPart(part=Step.DEDUCT_BALANCE).dict()
                 Limit.Limit[str(event.sender_id)] = step
                 await client.send_message(event.sender_id, "user_amount", buttons=BotTextButton.cancel_procec)
 
             case (BotTextButtonStrings.user_informations):
 
-                step = OnlySetPart(part=Step.INCREASES_BALANCE_FOR_ALL).dict()
+                step = OnlySetPart(part=Step.GET_USER_INFORMATIONS).dict()
                 Limit.Limit[str(event.sender_id)] = step
                 await client.send_message(event.sender_id, "♻️ به بخش دریافت کامل اطلاعات کاربر خوش امدید 🔆\n\n‼️ لطفا برای دریافت مشخصات کاربر , آیدی عددی آن را ارسال بفرمایید.", buttons=BotTextButton.cancel_procec)
 
@@ -374,7 +374,9 @@ class TextHandlers:
 
             case (BotTextButtonStrings.send_to_all | BotTextButtonStrings.forward_to_all):
 
-                step = OnlySetPart(part=Step.INCREASES_BALANCE_FOR_ALL).dict()
+                step = OnlySetPart(
+                    part=Step.SEND_TO_ALL if (message == BotTextButtonStrings.send_to_all) else Step.FORWARD_TO_ALL
+                ).dict()
                 Limit.Limit[str(event.sender_id)] = step
                 await client.send_message(event.sender_id, "پیامتو بده بدم به همه", buttons=BotTextButton.cancel_procec)
 

@@ -47,7 +47,7 @@ class BotTextButton:
         ],
         [
             Button.text(BotTextButtonStrings.channel_part, resize=True, single_use=True),
-            Button.text(BotTextButtonStrings.add_admin, resize=True, single_use=True)
+            Button.text(BotTextButtonStrings.admin_part, resize=True, single_use=True)
         ],
         [
             Button.text(BotTextButtonStrings.user_part, resize=True, single_use=True),

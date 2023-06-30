@@ -2,6 +2,7 @@ from telethon.types import PeerUser, Message
 from telethon.errors import FloodWaitError
 from asyncio import sleep
 from typing import Optional, List
+
 from modules.enums.enums import SendOrForward
 from config import BotConfig
 from modules.app import client
@@ -10,14 +11,15 @@ from modules.handlers.step import Limit
 SendMessageList = []
 
 
-async def select_sender(user_id: int, message: Message, send: Optional[bool] = True) -> None:
+async def send_forward(user_id: int, message: Message, send: str | SendOrForward = SendOrForward.send) -> None:
 
-    if (send):
+    if (send == SendOrForward.send):
 
         await client.send_message(PeerUser(user_id), message)
     
     else:
 
+        print("nale")
         await client.forward_messages(PeerUser(user_id), message)
     
 
@@ -27,13 +29,11 @@ async def select_sender(user_id: int, message: Message, send: Optional[bool] = T
 async def send_to_all(
         user_id_list: int | List[int], 
         admin_user_id: int, 
-        forward_or_send: Optional[bool] = True, 
+        forward_or_send: Optional[SendOrForward] = SendOrForward.send, 
         message: Message | str = "Hello Wordl!"
     ):
 
     try:
-        
-        sender = await select_sender()
         
         if SendMessageList == []:
 
@@ -50,7 +50,11 @@ async def send_to_all(
 
                     try:
 
-                        await select_sender(i, message, forward_or_send)
+                        await send_forward(
+                            user_id=i, 
+                            message=message,
+                            send=forward_or_send
+                        )
                         Number += 1
                         await sleep(0.2)
 

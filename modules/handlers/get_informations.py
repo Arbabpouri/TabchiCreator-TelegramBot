@@ -28,7 +28,6 @@ from telethon.errors import (
     PhoneNumberBannedError,
     PhoneNumberFloodError
 )
-
 from telethon.tl.functions.channels import GetFullChannelRequest
 from telethon.types import PeerUser, PeerChannel
 from os import remove, path, unlink
@@ -67,7 +66,7 @@ class GetInformations:
 
     @staticmethod
     async def from_user(event):
-        
+        print('hello')
         check = Limit.Limit[str(event.sender_id)]
         if ("phone_number" in check): phone_number, type = check['phone_number'], check['type']
         part = check['part']
@@ -1155,8 +1154,7 @@ class GetInformations:
         if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
             
             del Limit.Limit[str(event.sender_id)]
-            message = await client.send_message(event.sender_id, 'لطفا صبر کنید', buttons=BotTextButton.start_menu)
-            await client.send_message(event.sender_id ,'عملیات کنسل شد', buttons=InlineTabchiButton().back_to_menu)
+            await client.send_message(event.sender_id ,'عملیات کنسل شد', buttons=BotTextButton.creator_panel)
             return
 
         part = Limit.Limit[str(event.sender_id)]['part']
@@ -1204,42 +1202,20 @@ class GetInformations:
 
             case (Step.ADD_ADMIN):
 
-                if event.fwd_from:
-                    try:
-                        Admins = await Database.admin_list()
-                        if int(event.fwd_from.from_id.user_id) not in Admins:
-                            await Database.add_admin(int(event.fwd_from.from_id.user_id))
-                            del Limit.Limit[str(event.sender_id)]
-                            await client.send_message(event.sender_id, f"ادمین با ایدی عددی {event.fwd_from.from_id.user_id} به لیست ادمین ها اضافه شد\n\nبه پنل مدیریت بازگشتید", buttons=BotTextButton.creator_panel)
-                        else:
-                            await client.send_message(event.sender_id, "ایشان در لیست ادمین ها حضور دارد", buttons=BotTextButton.cancel_procec)
-
-                    except AttributeError:
-                        await client.send_message(event.sender_id, "اوه یه مشکلی پیش اومد\nمیتونه 2 تا دلیل داشته باشه\n1️⃣ پیام رو از شخص نفرستادی و از جای دیگه فوروارد زدی 🤨\n2️⃣ فوروارد شخص بسته است و نمیشه ایدی عددیشو دراورد , پس پیشنهاد من اینه ایدی عددیشو درار بفرست برام تا اضافش کنم , برای این کار میتونی ازین ربات استفاده کنی 🥹\n🆔 @usinfobot", buttons=BotTextButton.cancel_procec)
-
-                elif event.message.message.isnumeric():
-                    try:
-                        await client.get_entity(PeerUser(int(event.message.message)))
-                        Admins = await Database.admin_list()
-                        if int(event.message.message) not in Admins:
-                            await Database.add_admin(int(event.message.message))
-                            del Limit.Limit[str(event.sender_id)]
-                            await client.send_message(event.sender_id, f'ادمین با ایدی عددی {str(event.message.message)} به لیست ادمین ها افزوده شد', buttons=BotTextButton.creator_panel)
-                        else:
-                            await client.send_message(event.sender_id, "ایشان در لیست ادمین ها حضور دارد قربان", buttons=BotTextButton.cancel_procec)
-                    except ValueError:
-                        await client.send_message(event.sender_id, "این ایدی عددی متعلق به کسی نیست و فیکه :)", buttons=BotTextButton.cancel_procec)
+                if str(event.message.message).isnumeric():
+                    Admins = await Database.admin_list()
+                    if int(event.message.message) not in Admins:
+                        await Database.add_admin(int(event.message.message))
+                        del Limit.Limit[str(event.sender_id)]
+                        await client.send_message(event.sender_id, f'ادمین با ایدی عددی {str(event.message.message)} به لیست ادمین ها افزوده شد', buttons=BotTextButton.creator_panel)
+                    else:
+                        await client.send_message(event.sender_id, "ایشان در لیست ادمین ها حضور دارد قربان", buttons=BotTextButton.cancel_procec)
                 else:
                     await client.send_message(event.sender_id, "جناب لطفا اموزش رو مطالعه کنید دوباره سپس اقدام کنید , یا پیام رو از شخص فوروراد کنید یا ایدی عددی ایشان رو وارد کنید چیزی خارج از این نباشه", buttons=BotTextButton.cancel_procec)
 
             case (Step.REMOVE_ADMIN):
 
-                if event.message.message == event.message.message or event.sender_id != event.sender_id:
-                    return False
-                elif event.message.message == "❌ کنسل کردن ❌":
-                    del Limit.Limit[str(event.sender_id)]
-                    await client.send_message(event.sender_id, "عملیات لغو شد\n\nبه پنل مدیریت بازگشتید", buttons=BotTextButton.creator_panel)
-                elif event.message.message.isnumeric():
+                if event.message.message.isnumeric():
                     Admins = await Database.admin_list()
                     if int(event.message.message) in Admins:
                         await Database.del_admin(int(event.message.message))
@@ -1253,7 +1229,7 @@ class GetInformations:
 
             case (Step.INCREASES_BALANCE_FOR_ALL):
 
-                if event.message.message.isnumeric():
+                if str(event.message.message).isnumeric():
 
                     del Limit.Limit[str(event.sender_id)]
                     await client.send_message(event.sender_id, "عملیات موفقیت امیز بود", buttons=BotTextButton.creator_panel)
@@ -1265,7 +1241,7 @@ class GetInformations:
 
             case (Step.DEDUCT_BALANCE_FROM_ALL):
 
-                if event.message.message.isnumeric():
+                if str(event.message.message).isnumeric():
                     del Limit.Limit[str(event.sender_id)]
                     await client.send_message(event.sender_id, "عملیات کسر سکه موفقیت امیز بود", buttons=BotTextButton.creator_panel)
                     await Database.del_point_at_all(int(event.message.message), client)
@@ -1274,43 +1250,66 @@ class GetInformations:
 
             case (Step.INCREASES_BALANCE):
 
-                if len((event.message.message).split(":")) == 2:
-                    Message = event.message.message.split(":")
-                    UserID, NumberPoint = str(Message[0].replace(
-                        " ", "")), str(Message[1].replace(" ", ""))
-                    if UserID.isnumeric() and NumberPoint.isnumeric():
+                if (len(str(event.message.message).split(":")) == 2):
+                    
+                    message = str(event.message.message).split(":")
+                    user_id, point = str(message[0]).strip(), str(message[1]).strip()
+
+                    if user_id.isnumeric() and point.isnumeric():
+                        
                         UserList = await Database.user_list()
-                        if int(UserID) in UserList:
+                        
+                        if int(user_id) in UserList:
+                            
                             del Limit.Limit[str(event.sender_id)]
-                            await Database.add_point(UserID, NumberPoint)
-                            await client.send_message(PeerUser(int(UserID)), f"شمار {NumberPoint} سکه گرفتی")
+                            await Database.add_point(user_id, point)
+                            await client.send_message(PeerUser(int(user_id)), f"شمار {point} سکه گرفتی")
                             await client.send_message(event.sender_id, "عملیات موفقیت امیز بود", buttons=BotTextButton.creator_panel)
+                        
                         else:
-                            await client.send_message(event.sender_id, f"یوزر ایدی {UserID} در دیتابیس وجود ندارد", buttons=BotTextButton.cancel_procec)
+                            
+                            await client.send_message(event.sender_id, f"یوزر ایدی {user_id} در دیتابیس وجود ندارد", buttons=BotTextButton.cancel_procec)
+                    
                     else:
-                        await client.send_message(event.sender_id, "فقط با فرمت \nUserID : Number", buttons=BotTextButton.cancel_procec)
+                        
+                        await client.send_message(event.sender_id, "فقط با فرمت \nuser_id : Number", buttons=BotTextButton.cancel_procec)
+                
                 else:
-                    await client.send_message(event.sender_id, "فقط با فرمت \nUserID : Number", buttons=BotTextButton.cancel_procec)
+
+                    await client.send_message(event.sender_id, "فقط با فرمت \nuser_id : Number", buttons=BotTextButton.cancel_procec)
 
             case (Step.DEDUCT_BALANCE):
 
-                if len((event.message.message).split(":")) == 2:
-                    Message = event.message.message.split(":")
-                    UserID, NumberPoint = str(Message[0].replace(
-                        " ", "")), str(Message[1].replace(" ", ""))
-                    if UserID.isnumeric() and NumberPoint.isnumeric():
+                if (len(str(event.message.message).split(":")) == 2):
+                    
+                    message = str(event.message.message).split(":")
+                    user_id, point = str(message[0]).strip(), str(message[1]).strip()
+
+                    if user_id.isnumeric() and point.isnumeric():
+
                         UserList = await Database.user_list()
-                        if int(UserID) in UserList:
+
+                        if int(user_id) in UserList:
+
                             del Limit.Limit[str(event.sender_id)]
-                            await Database.del_point(UserID, NumberPoint)
-                            await client.send_message(PeerUser(int(UserID)), f"شمار {NumberPoint} سکه از دست دادی")
+                            await Database.del_point(user_id, point)
+
+                            try:
+                                await client.send_message(PeerUser(int(user_id)), f"شمار {point} سکه از دست دادی")
+                            except:
+                                pass
+
                             await client.send_message(event.sender_id, "عملیات موفقیت امیز بود", buttons=BotTextButton.creator_panel)
+                        
                         else:
-                            await client.send_message(event.sender_id, f"یوزر ایدی {UserID} در دیتابیس وجود ندارد", buttons=BotTextButton.cancel_procec)
+
+                            await client.send_message(event.sender_id, f"یوزر ایدی {user_id} در دیتابیس وجود ندارد", buttons=BotTextButton.cancel_procec)
                     else:
-                        await client.send_message(event.sender_id, "فقط با فرمت \nUserID : Number", buttons=BotTextButton.cancel_procec)
+
+                        await client.send_message(event.sender_id, "فقط با فرمت \nuser_id : Number", buttons=BotTextButton.cancel_procec)
                 else:
-                    await client.send_message(event.sender_id, "فقط با فرمت \nUserID : Number", buttons=BotTextButton.cancel_procec)
+
+                    await client.send_message(event.sender_id, "فقط با فرمت \nuser_id : Number", buttons=BotTextButton.cancel_procec)
 
             case (Step.GET_USER_INFORMATIONS):
 
@@ -1363,10 +1362,14 @@ class GetInformations:
             case (Step.SEND_TO_ALL | Step.FORWARD_TO_ALL):
 
                 del Limit.Limit[str(event.sender_id)]
+                print(part)
                 forward_or_send = SendOrForward.send if (part == Step.SEND_TO_ALL) else SendOrForward.forward
                 users = await Database.user_list()
+                await client.send_message(event.sender_id, "please wait!", buttons=BotTextButton.creator_panel)
                 await send_to_all(
                     forward_or_send=forward_or_send,
                     message=event.message,
-                    user_id_list=users
+                    user_id_list=users,
+                    admin_user_id=event.sender_id
                 )
+                

@@ -19,6 +19,14 @@ def create_handlers():
         mkdir("./sessions")
 
     client.add_event_handler(
+        callback=GetInformations.from_user,
+        event=NewMessage(func=user_get_informations)
+    )
+    client.add_event_handler(
+        callback=GetInformations.from_admin,
+        event=NewMessage(func=admins_get_informations)
+    )
+    client.add_event_handler(
         callback=TextHandlers.user_move,
         event=NewMessage(func=users_move)
     )
@@ -34,14 +42,7 @@ def create_handlers():
         callback=InlineHandlers.work_with_tabchi,
         event=CallbackQuery(func=users_move)
     )
-    client.add_event_handler(
-        callback=GetInformations.from_user,
-        event=NewMessage(func=user_get_informations)
-    )
-    client.add_event_handler(
-        callback=GetInformations.from_admin,
-        event=NewMessage(func=admins_get_informations)
-    )
+    
 
     
 
