@@ -8,6 +8,7 @@ from modules.buttons import (
     BotTextButton,
     BotInlineButtonData,
 )
+from modules.enums.enums import TabchiTypes
 from modules.handlers.step import Limit, Step
 from modules.database import Database
 from modules.app import client
@@ -30,55 +31,67 @@ class InlineHandlers:
         data = str(event.data.decode())
         
         try:
+            
 
-            data = BotInlineButtonData()
+            if (data == BotInlineButtonData.close_tabchi_panel):
 
-            if (data.back_to_bot_list):
-                
-                button = BotInlineButton.tabchis_list(int(event.sender_id))
-                await event.edit("بازگشتید", buttons=button)
-                return
-
-            elif (data.close_tabchi_panel):
                 await event.edit('پنل بسته شد', buttons=BotTextButton.start_menu)
-                del Limit.Limit[str(event.sender_id)]
+                if (str(event.sender_id) in Limit.Limit): del Limit.Limit[str(event.sender_id)]
                 return
             
             Uptime = await Database.get_bot(event.sender_id)
             type, phone = data.split("-")[::-1][:2]
-            data = TabchiInlineButtonData(phone, type)
+            data_check = TabchiInlineButtonData(phone, type)
+            if (not str(phone) in Limit.send_to_admin): Limit.send_to_admin[str(event.sender_id)] = False
 
             if (Uptime[phone]['Uptime'] <= 0):
 
                 await event.answer('اشتراک این ربات تمام شده و نمیتوانید با ان کار کنید')
                 return
             
-            elif data.startswith(TabchiInlineButtonData.cancel_order()):
+            elif (data == data_check.back_to_bot_list):
+                
+                button = await BotInlineButton().tabchis_list(int(event.sender_id))
+                await event.edit("بازگشتید", buttons=button)
+                return
+            
+            elif (data.startswith(BotInlineButtonData.select_tabchi(phone, type))):
 
-                file_name = data.split("-")[2]
+                button_creator = InlineTabchiButton(phone, type)
+                button = button_creator.pro_main_panel if (type == TabchiTypes.pro) else \
+                    button_creator.normal_keyboard
+                
+                await event.edit(
+                    "به بخش کار با تبچی خوش امدید",
+                    buttons=button
+                )
+
+            elif (data.startswith(data_check.cancel_order())):
+
+                file_name = data == data_check.split("-")[2]
                 await event.edit("سفارش کنسل شد.",buttons=BotTextButton.start_menu)
                 await event.answer("DONE!", alert=True)
                 unlink(file_name)
 
                 if (str(event.sender_id) in Limit.Limit): del Limit.Limit[str(event.sender_id)]
 
-            elif (data.send_to_group_member_pv_panel):
+            elif (data == data_check.send_to_group_member_pv_panel):
 
                 Uptime = await Database.get_bot(event.sender_id)
-                buttons = InlineTabchiButton(phone, type).pro_send_to_group_member_panel
+                buttons = InlineTabchiButton(phone, type).pro_send_to_group_member_panel(event.sender_id)
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
 
-            elif (data.group_to_group_panel):
+            elif (data == data_check.group_to_group_panel):
 
                 buttons = InlineTabchiButton(phone, type).pro_group_to_group_panel
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
 
-            elif (data.config_account_panel):
+            elif (data == data_check.config_account_panel):
 
                 buttons = InlineTabchiButton(phone, type).config_acc_panel
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
 
-            elif (data.back_to_menu):
+            elif (data == data_check.back_to_menu):
                 buttons = InlineTabchiButton(phone, type).pro_main_panel if type.lower() == "pro" else InlineTabchiButton(phone, type).normal_keyboard
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
             
@@ -87,15 +100,12 @@ class InlineHandlers:
                 await event.answer('این ربات درحال انجام یک کار است لطفا بعدا تلاش کنید')
                 return
       
-            elif (data.control_panel):
+            elif (data == data_check.control_panel):
                 
-                if (not phone in Limit.send_to_admin):
-                    Limit.send_to_admin['send_to_admins'][phone] = False
-                    
                 buttons = InlineTabchiButton(phone, type).pro_main_panel if type.lower() == "pro" else InlineTabchiButton(phone, type).normal_keyboard
                 await event.edit('پنل مدیریت با موفقیت برای شما باز شد', buttons=buttons)
 
-            elif (data.send_to_active_group_memebrs):
+            elif (data == data_check.send_to_active_group_memebrs):
 
                 Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
@@ -128,7 +138,7 @@ class InlineHandlers:
                     await event.edit("ربات درون هیچ گروهی عضو نیست قربان", buttons=button)
                     Limit.tabchi_limit.remove(phone)
       
-            elif (data.forward_to_active_group_memebrs):
+            elif (data == data_check.forward_to_active_group_memebrs):
 
                 Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
@@ -156,19 +166,20 @@ class InlineHandlers:
                     await event.edit("ربات درون هیچ گروهی عضو نیست قربان", buttons=InlineTabchiButton(phone_number=phone, type=type).back_to_menu)
                     Limit.tabchi_limit.remove(phone)
 
-            elif (data.send_to_active_group_admins): 
+            elif (data == data_check.send_to_active_group_admins): 
 
                 try:
+
                     if (not str(phone) in Limit.send_to_admin): Limit.send_to_admin[str(phone)] = False
                     else: Limit.send_to_admin[str(phone)] = not Limit.send_to_admin[str(phone)]
-                    
-                    button = InlineTabchiButton(phone, type).pro_send_to_group_member_panel
-                    await event.edit('متن تستی متن تستی متن تستی متن تستی متن تستی متن تستی متن تستی ', buttons=button)
+                                        
+                    button = InlineTabchiButton(phone, type).pro_send_to_group_member_panel(Limit.send_to_admin[str(phone)])
+                    await event.edit('تغییر یافت', buttons=button)
                     
                 except Exception as ex:
-                    print(ex,"123")
+                    print(ex)
             
-            elif (data.active_group_members): 
+            elif (data == data_check.active_group_members): 
                 
                 Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
@@ -195,7 +206,7 @@ class InlineHandlers:
                     await event.edit("ربات درون هیچ گروهی عضو نیست قربان", buttons=InlineTabchiButton(phone_number=phone, type=type).back_to_menu)
                     Limit.tabchi_limit.remove(phone)
 
-            elif (data.group_to_group): 
+            elif (data == data_check.group_to_group): 
 
                 Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
@@ -225,7 +236,7 @@ class InlineHandlers:
                     await event.edit("ربات درون هیچ گروهی عضو نیست قربان", buttons=InlineTabchiButton(phone_number=phone, type=type).back_to_menu)
                     Limit.tabchi_limit.remove(phone)
 
-            elif (data.tabchi_status):
+            elif (data == data_check.tabchi_status):
                 
                 if phone in Limit.tabchi_limit:
                     await event.answer('این ربات درحال انجام یک کار است لطفا بعدا تلاش کنید')
@@ -245,7 +256,7 @@ class InlineHandlers:
                 await Tabchi(phone, event.sender_id).disconnect()
                 Limit.tabchi_limit.remove(phone)
                     
-            elif (data.account_informations):
+            elif (data == data_check.account_informations):
 
                 Limit.tabchi_limit.add(phone)
                 await event.edit('لطفا کمی صبر کنید')
@@ -266,7 +277,7 @@ class InlineHandlers:
                 await Tabchi(phone, event.sender_id).disconnect()
                 Limit.tabchi_limit.remove(phone)
             
-            elif (data.change_first_name):
+            elif (data == data_check.change_first_name):
 
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
@@ -278,7 +289,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.change_last_name):
+            elif (data == data_check.change_last_name):
                 
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
@@ -290,7 +301,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.send_to_dialogs):
+            elif (data == data_check.send_to_dialogs):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -301,7 +312,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.forward_to_dialogs):
+            elif (data == data_check.forward_to_dialogs):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -312,7 +323,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.change_profile):
+            elif (data == data_check.change_profile):
 
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
@@ -324,7 +335,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.change_biography):
+            elif (data == data_check.change_biography):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "بیو رو بده", buttons= BotTextButton.cancel_procec)
@@ -336,7 +347,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.change_username):
+            elif (data == data_check.change_username):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "یوزرنیمو بدون @ بده", buttons= BotTextButton.cancel_procec)
@@ -347,7 +358,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.join_to_group):
+            elif (data == data_check.join_to_group):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "لینک گروهو بده", buttons= BotTextButton.cancel_procec)
@@ -358,7 +369,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.left_the_group):
+            elif (data == data_check.left_the_group):
                 Limit.tabchi_limit.add(phone)
                 await event.edit("صبر کنید")
                 await Tabchi(str(phone), event.sender_id).connect()
@@ -387,7 +398,7 @@ class InlineHandlers:
                     
                     Limit.tabchi_limit.remove(phone)
 
-            elif (data.add_pv_members_to_group):
+            elif (data == data_check.add_pv_members_to_group):
                 Limit.tabchi_limit.add(phone)      
                 await Tabchi(str(phone), event.sender_id).connect()
                 groups = await Tabchi(str(phone), event.sender_id).get_groupe_dialogs()
@@ -412,7 +423,7 @@ class InlineHandlers:
                     Limit.tabchi_limit.remove(phone)
                     await event.edit("ربات درون هیچ گروهی عضو نیست قربان", buttons=InlineTabchiButton(phone_number=phone, type=type).back_to_menu)
                          
-            elif (data.send_to_pvs):
+            elif (data == data_check.send_to_pvs):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -423,7 +434,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.send_to_groups):
+            elif (data == data_check.send_to_groups):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -434,7 +445,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.forward_to_pvs):
+            elif (data == data_check.forward_to_pvs):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -445,7 +456,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.forward_to_groups):
+            elif (data == data_check.forward_to_groups):
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "پیامت رو بده", buttons= BotTextButton.cancel_procec)
@@ -456,7 +467,7 @@ class InlineHandlers:
                 )
                 Limit.Limit[str(event.sender_id)] = step
 
-            elif (data.clear_account):
+            elif (data == data_check.clear_account):
                 Limit.tabchi_limit.add(phone)
                 await event.edit('لطفا کمی صبر کنید', buttons=BotTextButton.start_menu)
                 await Tabchi(phone, event.sender_id).connect()
@@ -469,29 +480,30 @@ class InlineHandlers:
 
             await Tabchi(phone, event.sender_id).disconnect()
             remove(fr'./sessions/{phone}.session')
-            await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=BotInlineButton.tabchis_list(event.sender_id))
+            await client.send_message(event.sender_id, 'ربات رو از اکانت بیرون انداختی در نتیجه ما این ربات رو از دیتابیس حذف میکنیم , موفق باشید', buttons=await BotInlineButton().tabchis_list(event.sender_id))
             await Database.delete_bot(event.sender_id, phone)
-            Limit.tabchi_limit.remove(phone)
+            if (str(event.sender_id) in Limit.tabchi_limit): Limit.tabchi_limit.remove(phone)
             
         except UserDeactivatedBanError:
 
             await Tabchi(phone, event.sender_id).disconnect()
             remove(fr'./sessions/{phone}.session')
-            await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=BotInlineButton.tabchis_list(event.sender_id))
+            await client.send_message(event.sender_id, 'متاسفیم اکانت شما توسط تلگرام دیلیت شده است', buttons=await BotInlineButton.tabchis_list(event.sender_id))
             await Database.delete_bot(event.sender_id, phone)
-            Limit.tabchi_limit.remove(phone)
+            if (str(event.sender_id) in Limit.tabchi_limit): Limit.tabchi_limit.remove(phone)
             
         except FloodWaitError as e:
 
             await Tabchi(phone, event.sender_id).disconnect()
-            await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=BotInlineButton.tabchis_list(event.sender_id))
-            Limit.tabchi_limit.remove(phone)
+            await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=await BotInlineButton().tabchis_list(event.sender_id))
+            if (str(event.sender_id) in Limit.tabchi_limit): Limit.tabchi_limit.remove(phone)
 
         except Exception as ex:
 
-            await Tabchi(phone, event.sender_id).disconnect()
-            await client.send_message(event.sender_id, 'مشکلی پیش امد , مجدد تلاش کنید', buttons=BotInlineButton.tabchis_list(event.sender_id))
-            Limit.tabchi_limit.remove(phone)
+            try: await Tabchi(phone, event.sender_id).disconnect()
+            except: pass
+            await client.send_message(event.sender_id, f'ربات به مدت {e.seconds} توسط تلگرام محدود شده', buttons=await BotInlineButton().tabchis_list(event.sender_id))
+            if (str(event.sender_id) in Limit.tabchi_limit): Limit.tabchi_limit.remove(phone)
 
 
 
@@ -544,12 +556,12 @@ class InlineHandlers:
     #             }
 
             
-    #         elif data.startswith("SelectTabchiForExtension-"):
-    #             data = data.replace("SelectTabchiForExtension-", "").split("-")
+    #         elif data == data_check.startswith("SelectTabchiForExtension-"):
+    #             data = data == data_check.replace("SelectTabchiForExtension-", "").split("-")
     #             await event.edit('چقدر شارژ شه؟', buttons= await Buttons.tabchi_extension(data[0], data[1]))
             
-    #         elif data.startswith("Extension-"):
-    #             data = data.replace("Extension-", "").split("-")
+    #         elif data == data_check.startswith("Extension-"):
+    #             data = data == data_check.replace("Extension-", "").split("-")
     #             balance = await Database.all_informations(event.sender_id)
     #             balance = balance['Balance']
     #             price = await Database.bot_price(data[2])

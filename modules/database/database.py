@@ -171,7 +171,7 @@ class Database:
         else:
             return"type not True"
     
-    async def get_bot(UserID)->list:
+    async def get_bot(UserID) -> list:
         if str(UserID).isnumeric():
             return accounts.find_one({"cid":int(UserID)})['TabchiList']
         else:
@@ -196,8 +196,8 @@ class Database:
             ):
         
         if int(UserID) in user_list(): 
-            tt = "Pro" if str(Type).lower() == "pro"else "Normal"
-            accounts.update_one({"cid":int(UserID)},{"$inc": {tt:1},"$set":{f'TabchiList.{PhoneNumber}':{
+            tt = "Pro" if str(Type).lower() == "pro" else "Normal"
+            aa = accounts.update_one({"cid":int(UserID)},{"$inc": {tt:1},"$set":{f'TabchiList.{PhoneNumber}':{
                     "Language": str(Language),
                     "AppVersion": str(AppVersion),
                     "SystemVersion": str(SystemVersion),
@@ -209,6 +209,7 @@ class Database:
                     "Uptime" : int(Uptime),
                     "Notif" : False
                 }}})
+            print("")
             bot_nums.update_one({},{"$inc":{tt:1}})
 
             

@@ -4,6 +4,7 @@ from typing import List
 
 from modules.database import Database
 from modules.enums.enums import TabchiExtensionTime, TabchiTypes
+from modules.handlers.step import Limit
 
 
 class BotInlineButtonData:
@@ -114,7 +115,9 @@ class TabchiInlineButtonsStrings:
     send_to_active_group_memebrs = "✉️ ارسال به اعضای فعال گروه"
     forward_to_active_group_memebrs = "✉️ فوروراد به اعضای فعال گروه"
     group_to_group = "👁‍🗨 پنل گروه به گروه"
-    send_to_active_group_admins = lambda send_to_admin: f"👨‍💻 ارسال به ادمین : {'✅' if (send_to_admin) else '❌'}"
+
+    @staticmethod
+    def send_to_active_group_admins(send_to_admin): return f"👨‍💻 ارسال به ادمین : {'✅' if (send_to_admin) else '❌'}"
 
 
 class TabchiInlineButtonData:
@@ -160,6 +163,9 @@ class TabchiInlineButtonData:
 
 class BotInlineButton:
 
+    def __init__(self) -> None: 
+        pass
+
     shop_item = [
         [
             Button.inline(BotInlineStrings.buy_bot, BotInlineButtonData.buy_bot),
@@ -171,9 +177,7 @@ class BotInlineButton:
     ]
 
     close_tabchi_panel = [
-        [
-            Button.inline(BotInlineStrings.close_tabchi_panel, BotInlineButtonData.close_tabchi_panel)
-        ]
+        Button.inline(BotInlineStrings.close_tabchi_panel, BotInlineButtonData.close_tabchi_panel)
     ]
     
     buy_bot_menu = [
@@ -204,14 +208,13 @@ class BotInlineButton:
         ]
     ]
     
-    @staticmethod
-    async def tabchis_list(user_id):
+    async def tabchis_list(self, user_id):
 
         Bots = await Database.get_bot(user_id)
 
         if (not Bots):
             
-            return []
+            return None
         
         else:
 
@@ -237,13 +240,13 @@ class BotInlineButton:
                         Button.inline(BotInlineStrings.select, BotInlineButtonData.select_tabchi(i, Bots[i]['Type']))
                     ]
                 )
-                
-            button.append(
-                [
-                    Button.inline(BotInlineStrings.back_to_extension_menu, BotInlineButtonData.back_to_extension_menu)
-                ]
-            )
             
+            button.append(
+                
+                self.close_tabchi_panel
+                
+            )
+
             return button
     
     @staticmethod
@@ -275,7 +278,7 @@ class InlineTabchiButton:
 
         self.phone_number = phone_number
         self.type = type
-        self.data = TabchiInlineButtonData(user_id=self.phone_number, tabchi_type=self.type)
+        self.data = TabchiInlineButtonData(phone_number=self.phone_number, tabchi_type=self.type)
         self.strings = TabchiInlineButtonsStrings()
 
     @property
@@ -349,8 +352,10 @@ class InlineTabchiButton:
 
         return button
     
-    @property
-    def pro_send_to_group_member_panel(self):
+    
+    def pro_send_to_group_member_panel(self, send_to_admin: int):
+
+        send_to_admin = self.strings.send_to_active_group_admins(send_to_admin)
 
         button = [
             [
@@ -361,7 +366,7 @@ class InlineTabchiButton:
                 Button.inline(self.strings.forward_to_active_group_memebrs, self.data.forward_to_active_group_memebrs)
             ],
             [
-                Button.inline(self.strings.send_to_active_group_admins(1), self.data.send_to_active_group_admins)
+                Button.inline(send_to_admin, self.data.send_to_active_group_admins)
             ],
             [
                 Button.inline(self.strings.back_to_menu, self.data.back_to_menu)

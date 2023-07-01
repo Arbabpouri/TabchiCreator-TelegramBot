@@ -165,22 +165,23 @@ class TextHandlers:
 
             case (BotTextButtonStrings.my_bots):
 
-                button: list = await BotInlineButton.tabchis_list(int(event.sender_id))
+                button = await BotInlineButton().tabchis_list(int(event.sender_id))
+
                 if (not button):
+
                     await client.send_message(event.chat_id, "شما رباتی ندارید")
                     return
-                
-                cancel_panel = BotInlineButton.close_tabchi_panel
-                button.append(cancel_panel)
 
-                await client.send_message(event.sender_id, f"""
-پنل مدیریت تبجی ها با موفقیت برای شما باز شد✅🙏🏻
-جهت تسریع و بهینه سازی در ربات برای کار با ربات اصلی(تبچی ساز)زمانی که در پنل مدیریت تبچی ها هستید از پنل خارج شوید
-و دکه بستن پنل را بزنید تا از تبچی ساز بتوانید استفاده بفرمایید⚡️💎
-@{BotConfig.bot_username}
-""", buttons=button)
-                step = WorkWithBot(part=Step.WORK_WITH_TABCHI).dict()
-                Limit.Limit[str(event.sender_id)] = step
+                await client.send_message(
+                    event.sender_id, 
+                    (
+                        f"پنل مدیریت تبجی ها با موفقیت برای شما باز شد✅🙏🏻\n"
+                        f"جهت تسریع و بهینه سازی در ربات برای کار با ربات اصلی(تبچی ساز)زمانی که در پنل مدیریت تبچی ها هستید از پنل خارج شوید\n"
+                        f"و دکه بستن پنل را بزنید تا از تبچی ساز بتوانید استفاده بفرمایید⚡️💎\n"
+                        f"@{BotConfig.bot_username}"
+                    ),
+                    buttons=button
+                )
 
 
     @staticmethod

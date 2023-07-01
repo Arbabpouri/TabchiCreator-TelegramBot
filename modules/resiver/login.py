@@ -122,7 +122,7 @@ class Generator:
                     AppVersion=clients[str(self.phone_number)]["app_version"],
                     SystemVersion=clients[str(self.phone_number)]["system_version"],
                     Divice=clients[str(self.phone_number)]['device_model'],
-                    type=clients[str(self.phone_number)]["type"],
+                    Type=clients[str(self.phone_number)]["type"],
                     PhoneNumber=str(self.phone_number),
                     Language=clients[str(self.phone_number)]["lang_code"],
                     Uptime=Uptimes.one_month,

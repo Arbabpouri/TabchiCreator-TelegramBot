@@ -1,15 +1,26 @@
 from telethon.custom import Message
-
+from telethon.events import CallbackQuery, NewMessage
 from modules.database import Database
 from modules.handlers.step import Limit
 from modules.buttons.text_buttons import BotTextButtonStrings
 
 
 
-def manual_base(event: Message) -> bool:
+def manual_base(event) -> bool:
 
-    if (event.message.message == BotTextButtonStrings.start or
-        not str(event.sender_id) in Limit.Limit):
+    if (
+        isinstance(event, CallbackQuery.Event) and 
+        (event.data.decode() == BotTextButtonStrings.start or
+        not str(event.sender_id) in Limit.Limit)
+    ):
+
+        return True
+    
+    elif (
+        isinstance(event, NewMessage.Event) and
+        (event.message.message == BotTextButtonStrings.start or
+        not str(event.sender_id) in Limit.Limit)
+    ):
 
         return True
     
@@ -58,3 +69,4 @@ def user_get_informations(event):
         return True
     
     return False
+

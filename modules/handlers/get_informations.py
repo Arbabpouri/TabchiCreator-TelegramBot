@@ -70,17 +70,20 @@ class GetInformations:
 
         check = Limit.Limit[str(event.sender_id)]
         if ("phone_number" in check): 
+
             phone_number, type = check['phone_number'], check['type']
+            if (phone_number in Limit.tabchi_limit): Limit.tabchi_limit(phone_number)
+
         part = check['part']
         
         if (event.message.message in ('❌ کنسل کردن ❌', '/start')): # cancel procec
             
-            if (phone_number in Limit.tabchi_limit): Limit.tabchi_limit(phone_number)
+            
             if (part == Step.GET_CODE):
                 
                 if (f"{phone_number}.session" in listdir()):
 
-                    try:remove(f"{phone_number}.session")
+                    try: remove(f"{phone_number}.session")
                     except: pass
 
             del Limit.Limit[str(event.sender_id)]
