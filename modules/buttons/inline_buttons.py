@@ -88,6 +88,7 @@ class BotInlineStrings:
 
 
 class TabchiInlineButtonsStrings:
+    cancel_order = "کنسل سفارش"
     control_panel = "⚙️ پنل مدیریت اکانت"
     send_to_group_member_pv_panel = "✍️ پنل ارسال به پیوی"
     group_to_group_panel = "👥 پنل گروه به گروه"
@@ -286,7 +287,7 @@ class InlineTabchiButton:
 
         return [
             [
-                Button.inline(self.strings.control_panel, self.data.control_panel)
+                Button.inline(self.strings.config_account_panel, self.data.config_account_panel)
             ]
         ]
 
@@ -407,11 +408,11 @@ class InlineTabchiButton:
 
         return button
 
-    @staticmethod
-    def cancel_order(file_name: str) -> List[Button]:
+    
+    def cancel_order(self, file_name: str) -> List[Button]:
 
         button = [
-
+            Button.inline(self.strings.cancel_order, self.data.cancel_order(file_name))
         ]
 
         return button

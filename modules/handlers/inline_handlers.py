@@ -42,6 +42,7 @@ class InlineHandlers:
             Uptime = await Database.get_bot(event.sender_id)
             type, phone = data.split("-")[::-1][:2]
             data_check = TabchiInlineButtonData(phone, type)
+            
             if (not str(phone) in Limit.send_to_admin): Limit.send_to_admin[str(event.sender_id)] = False
 
             if (Uptime[phone]['Uptime'] <= 0):
@@ -68,7 +69,7 @@ class InlineHandlers:
 
             elif (data.startswith(data_check.cancel_order())):
 
-                file_name = data == data_check.split("-")[2]
+                file_name = data_check.split("-")[2]
                 await event.edit("سفارش کنسل شد.",buttons=BotTextButton.start_menu)
                 await event.answer("DONE!", alert=True)
                 unlink(file_name)
@@ -359,6 +360,7 @@ class InlineHandlers:
                 Limit.Limit[str(event.sender_id)] = step
 
             elif (data == data_check.join_to_group):
+
                 message = await event.edit("اندکی صبر . . .")
                 await message.delete()
                 await client.send_message(event.sender_id, "لینک گروهو بده", buttons= BotTextButton.cancel_procec)
@@ -366,7 +368,7 @@ class InlineHandlers:
                     part=Step.JOIN_TO_GROUP,
                     phone_number=phone,
                     type=type
-                )
+                ).dict()
                 Limit.Limit[str(event.sender_id)] = step
 
             elif (data == data_check.left_the_group):

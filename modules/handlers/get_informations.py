@@ -896,7 +896,7 @@ class GetInformations:
                         order_uuid = str(int(time())) + str(uuid4()).replace("-","")[:5]
                         sent = []
                         file_name = f"{order_uuid}.on"
-                        message = await client.send_message(event.sender_id, 'صبر کنید . . .',buttons=InlineTabchiButton.cancel_order(file_name))
+                        message = await client.send_message(event.sender_id, 'صبر کنید . . .',buttons=InlineTabchiButton(phone_number, type).cancel_order(file_name))
                         connect = await Tabchi(phone_number, event.sender_id).connect()
 
                         if (connect):
