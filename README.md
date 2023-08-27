@@ -1,3 +1,3 @@
-# TabchiCreator-V1.0.0
+# Best Tabchi Creator in telegram :D
 
 Config -> Config/Config.py
